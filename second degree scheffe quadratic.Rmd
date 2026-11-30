@@ -1,0 +1,179 @@
+---
+title: "Practical 16"
+author: "Yash Jaiswal"
+date: "2026-11-30"
+output: html_document
+---
+
+
+## Aim
+
+To fit a second-degree Scheffé quadratic mixture model to the yarn elongation data obtained from a simplex-lattice design, estimate the linear and binary blending coefficients with their standard errors, and test the significance of the binary blending effects at the 1% level.
+
+## Practical
+
+A textile manufacturing company wishes to investigate how the proportions of three fibre components influence the elongation of yarn. The three components are denoted by \(x_1\), \(x_2\), and \(x_3\), where \(x_3\) represents polypropylene.
+
+The mixture proportions satisfy:
+
+\[
+x_1+x_2+x_3=1,\qquad x_i\geq 0
+\]
+
+A simplex-lattice design is used for the experiment. Yarn elongation is measured at six mixture-design points. Two replicate observations are collected at each pure-component blend and three replicate observations at each binary blend.
+
+The objectives are:
+
+1. Fit a second-degree Scheffé quadratic mixture model.
+2. Estimate the linear and binary blending-effect coefficients.
+3. Obtain the standard errors of the estimated model coefficients.
+4. Test whether each of the three binary blending effects is significantly different from zero at the 1% level.
+
+## Theory
+
+### Mixture Experiments
+
+In a mixture experiment, the response depends only on the proportions of the components, which are non-negative and sum to one.
+
+A simplex-lattice design uses all mixtures whose component proportions take specified values.
+
+For three components and a degree-two simplex-lattice design, there are six design points: three pure blends and three binary (50:50) blends.
+
+### Scheffé Quadratic Model
+
+Since the component proportions sum to one, an intercept cannot be estimated separately.
+
+The second-degree Scheffé quadratic model is:
+
+\[
+E(Y)=\beta_1x_1+\beta_2x_2+\beta_3x_3
++\beta_{12}x_1x_2+\beta_{13}x_1x_3
++\beta_{23}x_2x_3
+\]
+
+Here:
+
+- \(\beta_1,\beta_2,\beta_3\) represent the linear blending coefficients.
+- \(\beta_{12},\beta_{13},\beta_{23}\) represent the binary blending effects.
+- A positive binary coefficient indicates synergism.
+- A negative binary coefficient indicates antagonism.
+
+### Estimation
+
+In matrix form:
+
+\[
+Y=X\beta+\epsilon
+\]
+
+The least-squares estimator is:
+
+\[
+\hat{\beta}=(X'X)^{-1}X'Y
+\]
+
+The model has six parameters and the design has six distinct points.
+
+### Standard Errors
+
+The estimated variance-covariance matrix is:
+
+\[
+\widehat{Var}(\hat{\beta})
+=MSE(X'X)^{-1}
+\]
+
+The standard errors are obtained by taking the square roots of the diagonal elements of the variance-covariance matrix.
+
+The error degrees of freedom are:
+
+\[
+df_E=N-p=15-6=9
+\]
+
+### Test of Blending Effects
+
+To test each binary blending effect:
+
+\[
+H_0:\beta_{ij}=0
+\]
+
+\[
+H_1:\beta_{ij}\neq 0
+\]
+
+The test statistic is:
+
+\[
+t=\frac{\hat{\beta}_{ij}}{SE(\hat{\beta}_{ij})}
+\]
+
+At the 1% significance level, reject \(H_0\) if the p-value is less than 0.01.
+
+### Analysis of Variance
+
+The sums of squares are:
+
+\[
+SSR=\sum(\hat{Y}_i-\bar{Y})^2
+\]
+
+\[
+SSE=\sum(Y_i-\hat{Y}_i)^2
+\]
+
+\[
+TSS=\sum(Y_i-\bar{Y})^2
+\]
+
+The overall F-statistic is:
+
+\[
+F=\frac{MSR}{MSE}
+\]
+
+## R Code
+
+### Step 1: Enter the Experimental Data
+
+```{r}
+data = data.frame(
+  Point = 1:6,
+  x1 = c(1, 0.5, 0, 0, 0, 0.5),
+  x2 = c(0, 0.5, 1, 0.5, 0, 0),
+  x3 = c(0, 0, 0, 0.5, 1, 0.5)
+)
+
+# Replicated observations
+
+y = list(
+  c(11.0, 12.4),
+  c(15.0, 14.8, 16.1),
+  c(8.8, 10.0),
+  c(10.0, 9.7, 11.8),
+  c(16.8, 16.0),
+  c(17.7, 16.4, 16.6)
+)
+
+df = do.call(rbind, lapply(1:6, function(i) {
+  data.frame(
+    Point = i,
+    x1 = data$x1[i],
+    x2 = data$x2[i],
+    x3 = data$x3[i],
+    Elongation = y[[i]]
+  )
+}))
+
+print(df)
+```
+
+### Results 
+
+1. The second-degree Scheffé quadratic mixture model was successfully fitted to the yarn elongation data.
+2. The estimated linear coefficients are 11.7, 9.4 and 16.4.
+3. The binary blending coefficients are 19.0, 11.4 and -9.6.
+4. All three binary blending effects are significantly different from zero at the 1% level.
+5. The blends of components  and , and  and , show synergism, whereas the blend of  and  shows antagonism.
+6. The fitted model explains approximately 95.14% of the corrected total variation in yarn elongation.

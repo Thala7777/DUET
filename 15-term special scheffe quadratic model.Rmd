@@ -1,0 +1,283 @@
+---
+title: "Practical 17"
+author: "Yash Jaiswal"
+date: "2026-11-30"
+output: html_document
+---
+
+
+
+## Aim
+
+To fit the 15-term special quartic Scheffé mixture model to the mite-survival data obtained from a four-component simplex-centroid design, estimate its coefficients and write the estimated response equation, and compare the fitted mite-survival percentages with the observed values.
+
+## Practical
+
+A research team conducted an experiment to investigate the effectiveness of four chemical pesticides in controlling mite populations on strawberry plants. The four pesticides are Vendex (\(x_1\)), Omite (\(x_2\)), Kelthane (\(x_3\)) and Dibron (\(x_4\)).
+
+A four-component simplex-centroid design was used, consisting of four single-component blends, six binary blends, four ternary blends and one four-component blend.
+
+Seven days after spraying, the mite population was recorded and expressed as a percentage of the initial mite population. The response considered is the average percentage of mite survival. A lower value indicates greater pesticide effectiveness.
+
+The mixture proportions satisfy:
+
+\[
+x_1+x_2+x_3+x_4=1,\qquad x_i\geq 0
+\]
+
+The objectives are:
+
+1. Construct the 15-term special quartic Scheffé mixture model, including linear, binary, ternary and quaternary blending terms.
+2. Estimate the coefficients of the fitted mixture model and write the estimated response equation.
+3. Calculate the fitted mite-survival percentage for each of the 15 experimental mixtures and compare the fitted values with the observed values.
+
+## Theory
+
+### Simplex-Centroid Design
+
+For four components, the simplex-centroid design consists of all centroids of the faces of the simplex: the pure blends, equal-proportion binary blends, ternary blends and the overall centroid.
+
+There are 15 design points in total.
+
+### Special Quartic Scheffé Model
+
+The special quartic Scheffé mixture model for four components is:
+
+\[
+\begin{aligned}
+E(Y)={}&\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4\\
+&+\beta_{12}x_1x_2+\beta_{13}x_1x_3+\beta_{14}x_1x_4\\
+&+\beta_{23}x_2x_3+\beta_{24}x_2x_4+\beta_{34}x_3x_4\\
+&+\beta_{123}x_1x_2x_3+\beta_{124}x_1x_2x_4\\
+&+\beta_{134}x_1x_3x_4+\beta_{234}x_2x_3x_4\\
+&+\beta_{1234}x_1x_2x_3x_4
+\end{aligned}
+\]
+
+There is no intercept because the component proportions sum to one.
+
+The linear terms represent the expected responses of the pure components. The binary, ternary and quaternary coefficients represent the blending effects of two, three and four components together.
+
+### Estimation
+
+In matrix form:
+
+\[
+Y=X\beta+\epsilon
+\]
+
+The least-squares estimator is:
+
+\[
+\hat{\beta}=(X'X)^{-1}X'Y
+\]
+
+The model contains 15 parameters and the design has 15 distinct points. Therefore, the design matrix is square and non-singular, and the fitted model passes exactly through every observed response.
+
+### Interpretation
+
+Since a lower response means more effective pesticide control:
+
+- A negative blending coefficient indicates synergism.
+- A positive blending coefficient indicates antagonism.
+
+### Degrees of Freedom
+
+There are 15 observations and 15 parameters.
+
+\[
+df_E=N-p=15-15=0
+\]
+
+Therefore, residual variance cannot be estimated, and standard errors, t-tests and p-values cannot be calculated from this experiment alone.
+
+## R Code
+
+### Step 1: Enter the Experimental Data
+
+```{r}
+data = data.frame(
+  Treatment = c("V", "O", "K", "D",
+                "VO", "VK", "VD", "OK", "OD", "KD",
+                "VOK", "VOD", "VKD", "OKD", "VOKD"),
+
+  x1 = c(1, 0, 0, 0,
+         0.5, 0.5, 0.5, 0, 0, 0,
+         1/3, 1/3, 1/3, 0, 0.25),
+
+  x2 = c(0, 1, 0, 0,
+         0.5, 0, 0, 0.5, 0.5, 0,
+         1/3, 1/3, 0, 1/3, 0.25),
+
+  x3 = c(0, 0, 1, 0,
+         0, 0.5, 0, 0.5, 0, 0.5,
+         1/3, 0, 1/3, 1/3, 0.25),
+
+  x4 = c(0, 0, 0, 1,
+         0, 0, 0.5, 0, 0.5, 0.5,
+         0, 1/3, 1/3, 1/3, 0.25),
+
+  y = c(1.8, 25.4, 28.6, 38.5,
+        4.9, 3.1, 28.7, 3.4, 37.4, 10.7,
+        22.0, 2.6, 2.4, 11.1, 0.8)
+)
+
+print(data)
+```
+
+### Step 2: Fit the 15-Parameter Special Quartic Scheffé Mixture Model
+
+```{r}
+model = lm(
+  y ~ 0 + x1 + x2 + x3 + x4 +
+    x1:x2 + x1:x3 + x1:x4 +
+    x2:x3 + x2:x4 + x3:x4 +
+    x1:x2:x3 + x1:x2:x4 +
+    x1:x3:x4 + x2:x3:x4 +
+    x1:x2:x3:x4,
+  data = data
+)
+
+summary(model)
+```
+
+### Step 3: Estimate the Model Coefficients
+
+```{r}
+coef(model)
+```
+
+### Step 4: Obtain the Model Summary
+
+```{r}
+summary(model)
+```
+
+### Step 5: Calculate Fitted Values and Residuals
+
+```{r}
+data$Fitted = round(fitted(model), 4)
+
+data$Residual = round(
+  data$y - fitted(model),
+  6
+)
+
+print(data[, c("Treatment", "y", "Fitted", "Residual")])
+```
+
+### Step 6: Compare Observed and Fitted Values
+
+```{r}
+comparison = data.frame(
+  Treatment = data$Treatment,
+  Observed = data$y,
+  Fitted = data$Fitted,
+  Residual = data$Residual
+)
+
+print(comparison)
+```
+
+### Step 7: Write the Estimated Response Equation
+
+```{r}
+b = coef(model)
+
+cat("Estimated Response Equation:\n\n")
+
+cat("Y =", round(b["x1"], 2), "x1 +",
+    round(b["x2"], 2), "x2 +",
+    round(b["x3"], 2), "x3 +",
+    round(b["x4"], 2), "x4\n")
+
+cat("+", round(b["x1:x2"], 2), "x1x2",
+    round(b["x1:x3"], 2), "x1x3",
+    "+", round(b["x1:x4"], 2), "x1x4\n")
+
+cat("+", round(b["x2:x3"], 2), "x2x3",
+    "+", round(b["x2:x4"], 2), "x2x4",
+    round(b["x3:x4"], 2), "x3x4\n")
+
+cat("+", round(b["x1:x2:x3"], 2), "x1x2x3",
+    round(b["x1:x2:x4"], 2), "x1x2x4\n")
+
+cat(round(b["x1:x3:x4"], 2), "x1x3x4",
+    round(b["x2:x3:x4"], 2), "x2x3x4\n")
+
+cat(round(b["x1:x2:x3:x4"], 2),
+    "x1x2x3x4\n")
+```
+
+## Results and Interpretation
+
+### Estimated Coefficients
+
+The estimated coefficients obtained from the fitted model are:
+
+| Term Type | Term | Estimate |
+|:--|:--|--:|
+| Linear | \(x_1\) | 1.8 |
+| Linear | \(x_2\) | 25.4 |
+| Linear | \(x_3\) | 28.6 |
+| Linear | \(x_4\) | 38.5 |
+| Binary | \(x_1x_2\) | -34.8 |
+| Binary | \(x_1x_3\) | -48.4 |
+| Binary | \(x_1x_4\) | 34.2 |
+| Binary | \(x_2x_3\) | -94.4 |
+| Binary | \(x_2x_4\) | 21.8 |
+| Binary | \(x_3x_4\) | -91.4 |
+| Ternary | \(x_1x_2x_3\) | 624.6 |
+| Ternary | \(x_1x_2x_4\) | -584.7 |
+| Ternary | \(x_1x_3x_4\) | -238.5 |
+| Ternary | \(x_2x_3x_4\) | -40.8 |
+| Quaternary | \(x_1x_2x_3x_4\) | -1464.8 |
+
+### Estimated Response Equation
+
+The estimated special quartic Scheffé mixture model is:
+
+\[
+\begin{aligned}
+\hat Y={}&1.8x_1+25.4x_2+28.6x_3+38.5x_4\\
+&-34.8x_1x_2-48.4x_1x_3+34.2x_1x_4\\
+&-94.4x_2x_3+21.8x_2x_4-91.4x_3x_4\\
+&+624.6x_1x_2x_3-584.7x_1x_2x_4\\
+&-238.5x_1x_3x_4-40.8x_2x_3x_4\\
+&-1464.8x_1x_2x_3x_4
+\end{aligned}
+\]
+
+### Fitted and Observed Values
+
+| Treatment | Observed (%) | Fitted (%) | Residual |
+|:--|--:|--:|--:|
+| V | 1.8 | 1.8 | 0 |
+| O | 25.4 | 25.4 | 0 |
+| K | 28.6 | 28.6 | 0 |
+| D | 38.5 | 38.5 | 0 |
+| VO | 4.9 | 4.9 | 0 |
+| VK | 3.1 | 3.1 | 0 |
+| VD | 28.7 | 28.7 | 0 |
+| OK | 3.4 | 3.4 | 0 |
+| OD | 37.4 | 37.4 | 0 |
+| KD | 10.7 | 10.7 | 0 |
+| VOK | 22.0 | 22.0 | 0 |
+| VOD | 2.6 | 2.6 | 0 |
+| VKD | 2.4 | 2.4 | 0 |
+| OKD | 11.1 | 11.1 | 0 |
+| VOKD | 0.8 | 0.8 | 0 |
+
+The fitted values are exactly equal to the observed values at all 15 treatments. All residuals are zero because the model has as many parameters as design points.
+
+## Conclusion
+
+1. The 15-term special quartic Scheffé mixture model was successfully fitted to the mite-survival data.
+2. The estimated response equation contains four linear, six binary, four ternary and one quaternary blending term.
+3. The fitted mite-survival percentages equal the observed values at all 15 treatments, with all residuals equal to zero.
+4. This exact agreement is a property of the saturated model and is not, by itself, evidence that the model describes the process well.
+5. Since there are zero residual degrees of freedom, standard errors, t-values and p-values cannot be calculated. Replicated runs or additional design points would be required.
+6. Among the single pesticides, Vendex is the most effective, with 1.8% mite survival, while Dibron is the least effective, with 38.5% survival.
+7. Several binary blends show synergism, particularly Omite with Kelthane, Kelthane with Dibron, Vendex with Kelthane and Vendex with Omite.
+8. The lowest observed mite survival is 0.8%, obtained with the four-component blend VOKD in equal proportions.
+9.

@@ -1,0 +1,84 @@
+---
+title: "Practical 2"
+author: "Yash Jaiswal"
+date: "2026-08-04"
+output: html_document
+---
+
+# Aim
+
+To find a primitive root of the finite field **GF(11)** and generate all the non-zero elements of the field using successive powers of the primitive root in **R**.
+
+# Theory
+
+A **finite field** or **Galois Field**, denoted by \(GF(p)\), is a field containing a finite number of elements, where \(p\) is a prime number. The field \(GF(11)\) consists of the elements
+
+\[
+\{0,1,2,3,4,5,6,7,8,9,10\}.
+\]
+
+The non-zero elements of \(GF(11)\) form a multiplicative cyclic group of order \(10\).
+
+A **primitive root** (or primitive element) of \(GF(p)\) is an element whose successive powers generate all the non-zero elements of the field before repeating. If \(g\) is a primitive root, then
+
+\[
+g^1, g^2, g^3, \ldots, g^{p-1}
+\]
+
+produce every non-zero element of \(GF(p)\) exactly once (modulo \(p\)).
+
+For \(GF(11)\), the multiplicative group has order \(10\). Therefore, a primitive root must have order \(10\). The element **2** is a primitive root because its successive powers modulo 11 generate all ten non-zero elements.
+
+# R Code
+
+```{r}
+# Prime number
+s <- 11
+
+# Find the primitive root
+for(r in 2:(s-1))
+{
+  A <- c()
+  
+  for(i in 1:(s-1))
+  {
+    A <- c(A, (r^i) %% s)
+  }
+  
+  if(length(unique(A)) == (s-1))
+  {
+    cat("Primitive Root =", r, "\n")
+    break
+  }
+}
+
+# Generate elements of GF(11)
+R <- numeric(s)
+
+R[1] <- 0
+R[2] <- 1
+
+for(i in 1:(s-2))
+{
+  R[i+2] <- (r^i) %% s
+}
+
+cat("Elements of GF(11):\n")
+print(R)
+```
+
+# Results
+
+- The primitive root of **GF(11)** was found to be **2**.
+- The successive powers of 2 modulo 11 generated all the non-zero elements of the field.
+- The generated sequence was:
+
+\[
+1,\;2,\;4,\;8,\;5,\;10,\;9,\;7,\;3,\;6
+\]
+
+- Since all ten non-zero elements appeared exactly once before repeating, **2** was verified to be a primitive root of **GF(11)**.
+
+# Conclusion
+
+The primitive root of **GF(11)** was successfully determined using R. The generated sequence confirmed that the powers of **2** produce every non-zero element of the field exactly once, verifying that **2 is a primitive root of GF(11)**.

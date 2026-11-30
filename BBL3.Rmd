@@ -1,0 +1,193 @@
+---
+title: "Practical 10"
+author: "Yash Jaiswal"
+date: "2026-11-30"
+output: html_document
+---
+
+---
+title: "Practical 10: Construction of Orthogonal Arrays"
+author: "Practical"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Practical 10
+
+## Aim
+
+To construct \(OA(8,4,2,3)\) and \(OA(27,4,3,3)\) using Bose and Bush Lemma-based Construction III.
+
+## Practical
+
+Construction of Orthogonal Arrays using finite-field arithmetic and matrix operations.
+
+## Theory
+
+An Orthogonal Array is denoted by
+
+\[
+OA(N,n,m,t),
+\]
+
+where:
+
+- \(N\) = number of runs or rows
+- \(n\) = number of columns or factors
+- \(m\) = number of levels
+- \(t\) = strength of the Orthogonal Array
+
+An \(OA(N,n,m,t)\) is an array in which, in every selection of \(t\) columns, each possible combination of \(t\) symbols occurs equally often.
+
+The index of the Orthogonal Array is
+
+\[
+\lambda=\frac{N}{m^t}.
+\]
+
+For \(OA(8,4,2,3)\),
+
+\[
+\lambda=\frac{8}{2^3}=1.
+\]
+
+Thus, every three columns contain all \(2^3=8\) possible combinations exactly once.
+
+For \(OA(27,4,3,3)\),
+
+\[
+\lambda=\frac{27}{3^3}=1.
+\]
+
+Thus, every three columns contain all \(3^3=27\) possible combinations exactly once.
+
+In Bose and Bush Lemma-based Construction III, finite-field arithmetic is used to construct the required Orthogonal Array. The resulting array is obtained using matrix multiplication followed by modulo-\(m\) arithmetic:
+
+\[
+OA=(G\times C)\pmod m.
+\]
+
+# Code
+
+## Construction of \(OA(8,4,2,3)\) and \(OA(27,4,3,3)\)
+
+```{r}
+
+# ---------------------------------------------------------
+# Construction of OA(8,4,2,3)
+# ---------------------------------------------------------
+
+m=2
+g=3
+r=g
+n=g+1
+R=c(0,1)
+
+C=matrix(0,nrow=r,ncol=n)
+C[1:r,n]=R[2]
+
+for(i in 1:r){
+  for(j in 1:(n-1)){
+    C[i,i]=R[2]
+  }
+}
+
+C
+
+G=matrix(c(rep(c(0,1),4),
+           rep(c(rep(0,2),rep(1,2)),2),
+           rep(0,4),rep(1,4)),
+         nrow=m^r,
+         ncol=r,
+         byrow=FALSE)
+
+G
+
+OA2=(G %*% C) %% m
+
+OA2
+
+
+# ---------------------------------------------------------
+# Construction of OA(27,4,3,3)
+# ---------------------------------------------------------
+
+m=3
+g=3
+r=g
+n=g+1
+R=c(0,1)
+
+C=matrix(0,nrow=r,ncol=n)
+C[1:r,n]=R[2]
+
+for(i in 1:r){
+  for(j in 1:(n-1)){
+    C[i,i]=R[2]
+  }
+}
+
+C
+
+G=matrix(c(rep(c(0,1,2),9),
+           rep(c(rep(0,3),rep(1,3),rep(2,3)),3),
+           rep(0,9),rep(1,9),rep(2,9)),
+         nrow=m^r,
+         ncol=r,
+         byrow=FALSE)
+
+G
+
+OA3=(G %*% C) %% m
+
+OA3
+```
+### Results
+
+Part I: (OA(8,4,2,3))
+
+The constructed Orthogonal Array is:
+
+OA2
+
+The array has (N=8) runs, (n=4) columns, (m=2) levels, and strength (t=3).
+
+The index is
+
+[
+\lambda=\frac{N}{m^t}
+=\frac{8}{2^3}
+=1.
+]
+
+Thus, in every selection of three columns, all (2^3=8) possible combinations of the two levels occur exactly once.
+
+Therefore, the constructed array is
+
+[
+\boxed{OA(8,4,2,3)}
+]
+
+Part II: (OA(27,4,3,3))
+
+The constructed Orthogonal Array is:
+
+OA3
+
+The array has (N=27) runs, (n=4) columns, (m=3) levels, and strength (t=3).
+
+The index is
+
+[
+\lambda=\frac{N}{m^t}
+=\frac{27}{3^3}
+=1.
+]
+
+Thus, in every selection of three columns, all (3^3=27) possible combinations of the three levels occur exactly once.
+
+Therefore, the constructed array is
+
+[
+\boxed{OA(27,4,3,3)}
+]

@@ -1,0 +1,576 @@
+---
+title: "Practical 14"
+author: "Yash Jaiswal"
+output: html_document
+---
+
+---
+title: "Practical 14: Fitting a Second-Order Response Surface Model"
+output:
+  pdf_document:
+    latex_engine: xelatex
+---
+
+# 1. Aim
+
+To fit a second-order response surface model involving three independent variables using the method of least squares. The regression coefficients are estimated using matrix operations in R. The fitted values and residuals are obtained, and the overall significance of the fitted model is tested using Analysis of Variance (ANOVA).
+
+# 2. Theory
+
+Response Surface Methodology (RSM) is a collection of statistical and mathematical techniques used to model and analyse problems in which a response variable is influenced by several independent variables. A second-order response surface model is used when the relationship between the response and explanatory variables may involve curvature as well as interactions between independent variables.
+
+For three independent variables \(x_1,x_2,x_3\), the second-order response surface model is
+
+\[
+Y=\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+
+\beta_{11}x_1^2+\beta_{22}x_2^2+\beta_{33}x_3^2+
+\beta_{12}x_1x_2+\beta_{13}x_1x_3+\beta_{23}x_2x_3+\varepsilon.
+\]
+
+Here, \(Y\) is the response variable; \(x_1,x_2,x_3\) are independent variables; \(\beta_0\) is the intercept; \(\beta_1,\beta_2,\beta_3\) are linear coefficients; \(\beta_{11},\beta_{22},\beta_{33}\) are quadratic coefficients; \(\beta_{12},\beta_{13},\beta_{23}\) are interaction coefficients; and \(\varepsilon\) is the random error term. The quadratic terms represent curvature in the response surface, while the interaction terms represent the joint effect of two independent variables on the response.
+
+# 3. Matrix Representation
+
+The model can be expressed as
+
+\[
+Y=X\beta+\varepsilon,
+\]
+
+where \(Y\) is the response vector, \(X\) is the design matrix, \(\beta\) is the vector of unknown regression coefficients, and \(\varepsilon\) is the error vector.
+
+The design matrix contains ten columns:
+
+\[
+X=[1,\ x_1,\ x_2,\ x_3,\ x_1^2,\ x_2^2,\ x_3^2,\ x_1x_2,\ x_1x_3,\ x_2x_3].
+\]
+
+The coefficient vector is
+
+\[
+\beta=[\beta_0,\beta_1,\beta_2,\beta_3,\beta_{11},\beta_{22},
+\beta_{33},\beta_{12},\beta_{13},\beta_{23}]'.
+\]
+
+# 4. Formulae Used
+
+The least squares estimator is
+
+\[
+\hat{\beta}=(X'X)^{-1}X'Y.
+\]
+
+The fitted values and residuals are
+
+\[
+\hat{Y}=X\hat{\beta},\qquad e=Y-\hat{Y}.
+\]
+
+The total, regression and error sums of squares are
+
+\[
+TSS=\sum_{i=1}^{n}(y_i-\bar y)^2,
+\quad SSR=\sum_{i=1}^{n}(\hat y_i-\bar y)^2,
+\quad SSE=\sum_{i=1}^{n}(y_i-\hat y_i)^2.
+\]
+
+For a model containing an intercept, \(TSS=SSR+SSE\).
+
+Let \(n\) be the number of observations and \(p\) the number of estimated regression coefficients, including the intercept. The degrees of freedom are
+
+\[
+df_{\text{Regression}}=p-1,\quad
+df_{\text{Error}}=n-p,\quad
+df_{\text{Total}}=n-1.
+\]
+
+The mean squares and F-statistic are
+
+\[
+MSR=\frac{SSR}{df_{\text{Regression}}},
+\qquad MSE=\frac{SSE}{df_{\text{Error}}},
+\qquad F=\frac{MSR}{MSE}.
+\]
+
+The hypotheses for testing overall model significance are
+
+\[
+H_0:\beta_1=\beta_2=\cdots=\beta_9=0
+\]
+
+against
+
+\[
+H_1:\text{At least one regression coefficient is non-zero.}
+\]
+
+At the 5% significance level, reject \(H_0\) if \(F_{\text{calculated}}>F_{0.05}(9,8)\), or equivalently if the p-value is less than 0.05.
+
+# 5. R Functions Used
+
+| R Function / Operator | Purpose |
+|:---|:---|
+| `sqrt()` | Calculates the square root of a number. |
+| `c()` | Creates a vector of experimental observations. |
+| `data.frame()` | Combines variables into a data frame. |
+| `cbind()` | Combines vectors column-wise to construct the design matrix. |
+| `t()` | Calculates the transpose of a matrix. |
+| `%*%` | Performs matrix multiplication. |
+| `solve()` | Calculates the inverse of a nonsingular matrix. |
+| `as.vector()` | Converts a matrix into a vector. |
+| `colnames()` | Extracts or assigns matrix column names. |
+| `round()` | Rounds numerical values. |
+| `length()` | Returns the number of elements in a vector. |
+| `sum()` | Calculates the sum of vector elements. |
+| `mean()` | Calculates the arithmetic mean. |
+| `qf()` | Calculates a critical value from the F-distribution. |
+| `pf()` | Calculates a probability from the F-distribution. |
+| `cat()` | Displays formatted output. |
+| `print()` | Displays objects and results. |
+
+# 6. Experimental Data
+
+The experiment consists of 18 observations with three independent variables and one response variable. Let
+
+\[
+s=\sqrt{3}=1.732051.
+\]
+
+| Observation | \(x_1\) | \(x_2\) | \(x_3\) | \(Y\) |
+|---:|---:|---:|---:|---:|
+| 1 | -1 | -1 | -1 | 1.32 |
+| 2 | 1 | -1 | -1 | 1.25 |
+| 3 | -1 | 1 | -1 | 1.45 |
+| 4 | 1 | 1 | -1 | 1.30 |
+| 5 | -1 | -1 | 1 | 1.86 |
+| 6 | 1 | -1 | 1 | 1.30 |
+| 7 | -1 | 1 | 1 | 1.51 |
+| 8 | 1 | 1 | 1 | 1.37 |
+| 9 | \(-s\) | 0 | 0 | 1.88 |
+| 10 | \(s\) | 0 | 0 | 1.06 |
+| 11 | 0 | \(-s\) | 0 | 1.75 |
+| 12 | 0 | \(s\) | 0 | 1.18 |
+| 13 | 0 | 0 | \(-s\) | 1.15 |
+| 14 | 0 | 0 | \(s\) | 1.68 |
+| 15 | 0 | 0 | 0 | 1.27 |
+| 16 | 0 | 0 | 0 | 1.22 |
+| 17 | 0 | 0 | 0 | 1.20 |
+| 18 | 0 | 0 | 0 | 1.21 |
+
+# 7. R Programming
+
+## Step 1: Enter the Experimental Data
+
+```{r}
+s = sqrt(3)
+
+x1 = c(-1, 1, -1, 1, -1, 1, -1, 1,
+       -s, s, 0, 0, 0, 0, 0, 0, 0, 0)
+
+x2 = c(-1, -1, 1, 1, -1, -1, 1, 1,
+       0, 0, -s, s, 0, 0, 0, 0, 0, 0)
+
+x3 = c(-1, -1, -1, -1, 1, 1, 1, 1,
+       0, 0, 0, 0, -s, s, 0, 0, 0, 0)
+
+y = c(1.32, 1.25, 1.45, 1.30, 1.86, 1.30,
+      1.51, 1.37, 1.88, 1.06, 1.75, 1.18,
+      1.15, 1.68, 1.27, 1.22, 1.20, 1.21)
+
+data = data.frame(x1, x2, x3, y)
+
+print("Experimental Data")
+print(data)
+```
+
+## Step 2: Construct the Design Matrix
+
+```{r}
+X = cbind(
+  Intercept = 1,
+  x1 = x1,
+  x2 = x2,
+  x3 = x3,
+  x1.sq = x1^2,
+  x2.sq = x2^2,
+  x3.sq = x3^2,
+  x1x2 = x1 * x2,
+  x1x3 = x1 * x3,
+  x2x3 = x2 * x3
+)
+
+print("Design Matrix X")
+print(X)
+```
+
+## Step 3: Calculate \(X'X\)
+
+```{r}
+XtX = t(X) %*% X
+print("Matrix X'X")
+print(XtX)
+```
+
+## Step 4: Calculate \(X'Y\)
+
+```{r}
+XtY = t(X) %*% y
+print("Matrix X'Y")
+print(XtY)
+```
+
+## Step 5: Calculate the Inverse of \(X'X\)
+
+```{r}
+inv_XtX = solve(XtX)
+print("Matrix (X'X)^-1")
+print(inv_XtX)
+```
+
+## Step 6: Estimate Regression Coefficients
+
+```{r}
+beta = inv_XtX %*% XtY
+beta = as.vector(beta)
+names(beta) = colnames(X)
+
+print("Estimated Regression Coefficients")
+print(round(beta, 6))
+```
+
+## Step 7: Calculate Fitted Values
+
+```{r}
+y_hat = X %*% beta
+print("Fitted Values")
+print(round(y_hat, 6))
+```
+
+## Step 8: Calculate Residuals
+
+```{r}
+residuals = y - y_hat
+print("Residuals")
+print(round(residuals, 6))
+```
+
+## Step 9: Prepare the Final Results Table
+
+```{r}
+results = data.frame(
+  Observation = 1:length(y),
+  Observed = y,
+  Fitted = as.vector(y_hat),
+  Residuals = as.vector(residuals)
+)
+
+print("Final Results")
+print(round(results, 6))
+```
+
+## Step 10: Display the Fitted Model
+
+```{r}
+cat("\nFitted Second-Order Response Surface Model:\n")
+
+cat("Y_hat = ",
+    round(beta[1], 6), " ",
+    round(beta[2], 6), "*x1 + ",
+    round(beta[3], 6), "*x2 + ",
+    round(beta[4], 6), "*x3 + ",
+    round(beta[5], 6), "*x1^2 + ",
+    round(beta[6], 6), "*x2^2 + ",
+    round(beta[7], 6), "*x3^2 + ",
+    round(beta[8], 6), "*x1*x2 + ",
+    round(beta[9], 6), "*x1*x3 + ",
+    round(beta[10], 6), "*x2*x3\n",
+    sep = "")
+```
+
+## Step 11: Calculate Sum of Squares
+
+```{r}
+n = length(y)
+p = ncol(X)
+
+TSS = sum((y - mean(y))^2)
+SSR = sum((y_hat - mean(y))^2)
+SSE = sum(residuals^2)
+
+print("Total Sum Of Squares")
+print(TSS)
+
+print("Regression Sum Of Squares")
+print(SSR)
+
+print("Error Sum Of Squares")
+print(SSE)
+```
+
+## Step 12: Calculate Degrees of Freedom
+
+```{r}
+df_reg = p - 1
+df_error = n - p
+df_total = n - 1
+```
+
+## Step 13: Calculate Mean Squares and F-statistic
+
+```{r}
+MSR = SSR / df_reg
+MSE = SSE / df_error
+
+F = MSR / MSE
+
+print("Calculated F statistic is")
+print(F)
+
+F_crit = qf(0.95, df_reg, df_error)
+
+print("Tabulated F critical value is")
+print(F_crit)
+
+p_val = pf(F, df_reg, df_error, lower.tail = FALSE)
+
+print("P-value")
+print(p_val)
+```
+
+## Step 14: Construct the ANOVA Table
+
+```{r}
+ANOVA = data.frame(
+  source = c("Regression", "Error", "Total"),
+  DF = c(df_reg, df_error, df_total),
+  SS = c(SSR, SSE, TSS),
+  MS = c(MSR, MSE, NA),
+  F_value = c(F, NA, NA),
+  P_value = c(p_val, NA, NA)
+)
+
+print("ANOVA Table")
+print(ANOVA)
+```
+
+# 8. R Output and Results
+
+## 8.1 Matrix \(X'X\)
+
+The calculated cross-product matrix is
+
+\[
+X'X =
+\begin{bmatrix}
+18&0&0&0&14&14&14&0&0&0\\
+0&14&0&0&0&0&0&0&0&0\\
+0&0&14&0&0&0&0&0&0&0\\
+0&0&0&14&0&0&0&0&0&0\\
+14&0&0&0&26&8&8&0&0&0\\
+14&0&0&0&8&26&8&0&0&0\\
+14&0&0&0&8&8&26&0&0&0\\
+0&0&0&0&0&0&0&8&0&0\\
+0&0&0&0&0&0&0&0&8&0\\
+0&0&0&0&0&0&0&0&0&8
+\end{bmatrix}.
+\]
+
+## 8.2 Matrix \(X'Y\)
+
+\[
+X'Y =
+\begin{bmatrix}
+24.960000\\
+-2.340282\\
+-1.087269\\
+1.637987\\
+20.180000\\
+20.150000\\
+19.850000\\
+0.340000\\
+-0.480000\\
+-0.460000
+\end{bmatrix}.
+\]
+
+## 8.3 Estimated Regression Coefficients
+
+Using \(\hat{\beta}=(X'X)^{-1}X'Y\), the estimated coefficients are:
+
+| Coefficient | Estimate |
+|:---|---:|
+| \(\beta_0\) | 1.225000 |
+| \(\beta_1\) | -0.167163 |
+| \(\beta_2\) | -0.077662 |
+| \(\beta_3\) | 0.116999 |
+| \(\beta_{11}\) | 0.075952 |
+| \(\beta_{22}\) | 0.074286 |
+| \(\beta_{33}\) | 0.057619 |
+| \(\beta_{12}\) | 0.042500 |
+| \(\beta_{13}\) | -0.060000 |
+| \(\beta_{23}\) | -0.057500 |
+
+## 8.4 Fitted Second-Order Response Surface Model
+
+\[
+\begin{aligned}
+\hat{Y}={}&1.225000-0.167163x_1-0.077662x_2\\
+&+0.116999x_3+0.075952x_1^2\\
+&+0.074286x_2^2+0.057619x_3^2\\
+&+0.042500x_1x_2-0.060000x_1x_3\\
+&-0.057500x_2x_3.
+\end{aligned}
+\]
+
+## 8.5 Observed, Fitted and Residual Values
+
+The fitted values and residuals are obtained using \(\hat{Y}=X\hat{\beta}\) and \(e=Y-\hat{Y}\).
+
+| Obs. | Observed \(Y\) | Fitted \(\hat{Y}\) | Residual |
+|---:|---:|---:|---:|
+| 1 | 1.32 | 1.485683 | -0.165683 |
+| 2 | 1.25 | 1.186357 | 0.063643 |
+| 3 | 1.45 | 1.360359 | 0.089641 |
+| 4 | 1.30 | 1.231033 | 0.068967 |
+| 5 | 1.86 | 1.954681 | -0.094681 |
+| 6 | 1.30 | 1.415355 | -0.115355 |
+| 7 | 1.51 | 1.599357 | -0.089357 |
+| 8 | 1.37 | 1.230031 | 0.139969 |
+| 9 | 1.88 | 1.742392 | 0.137608 |
+| 10 | 1.06 | 1.163322 | -0.103322 |
+| 11 | 1.75 | 1.582372 | 0.167628 |
+| 12 | 1.18 | 1.313342 | -0.133342 |
+| 13 | 1.15 | 1.195209 | -0.045209 |
+| 14 | 1.68 | 1.600505 | 0.079495 |
+| 15 | 1.27 | 1.225000 | 0.045000 |
+| 16 | 1.22 | 1.225000 | -0.005000 |
+| 17 | 1.20 | 1.225000 | -0.025000 |
+| 18 | 1.21 | 1.225000 | -0.015000 |
+
+# 9. Analysis of Variance (ANOVA)
+
+The overall significance of the fitted second-order response surface model is tested using the F-test.
+
+The number of observations is \(n=18\), and the number of estimated regression coefficients, including the intercept, is \(p=10\). Therefore,
+
+\[
+df_{\text{Regression}}=10-1=9,\quad
+df_{\text{Error}}=18-10=8,\quad
+df_{\text{Total}}=18-1=17.
+\]
+
+## 9.1 Sum of Squares
+
+\[
+TSS=1.0560000,\qquad
+SSR=0.8751052,\qquad
+SSE=0.1808948.
+\]
+
+It can be verified that
+
+\[
+TSS=SSR+SSE,
+\qquad
+1.0560000=0.8751052+0.1808948.
+\]
+
+## 9.2 Mean Squares
+
+\[
+MSR=\frac{0.8751052}{9}=0.09723391,
+\]
+
+\[
+MSE=\frac{0.1808948}{8}=0.02261185.
+\]
+
+## 9.3 Calculated F-statistic
+
+\[
+F_{\text{calculated}}=\frac{0.09723391}{0.02261185}=4.300132.
+\]
+
+At the 5% level of significance,
+
+\[
+F_{0.05}(9,8)=3.38813.
+\]
+
+The p-value obtained from R is
+
+\[
+p\text{-value}=0.02596438.
+\]
+
+## 9.4 ANOVA Table
+
+| Source | DF | SS | MS | F-value | P-value |
+|:---|---:|---:|---:|---:|---:|
+| Regression | 9 | 0.8751052 | 0.09723391 | 4.300132 | 0.02596438 |
+| Error | 8 | 0.1808948 | 0.02261185 | -- | -- |
+| Total | 17 | 1.0560000 | -- | -- | -- |
+
+## 9.5 Decision and Interpretation
+
+The hypotheses are
+
+\[
+H_0:\beta_1=\beta_2=\cdots=\beta_9=0
+\]
+
+against
+
+\[
+H_1:\text{At least one of the regression coefficients is non-zero.}
+\]
+
+Since
+
+\[
+F_{\text{calculated}}=4.300132>F_{\text{critical}}=3.38813,
+\]
+
+we reject the null hypothesis. Also, the p-value is
+
+\[
+0.02596438<0.05,
+\]
+
+so the null hypothesis is rejected.
+
+Therefore, the fitted second-order response surface model is statistically significant at the 5% level.
+
+# 10. Result
+
+The second-order response surface model was successfully fitted using the method of least squares.
+
+The estimated regression equation is
+
+\[
+\begin{aligned}
+\hat{Y}={}&1.225000-0.167163x_1-0.077662x_2\\
+&+0.116999x_3+0.075952x_1^2\\
+&+0.074286x_2^2+0.057619x_3^2\\
+&+0.042500x_1x_2-0.060000x_1x_3\\
+&-0.057500x_2x_3.
+\end{aligned}
+\]
+
+The ANOVA results give \(F_{\text{calculated}}=4.300132\) and p-value \(=0.02596438\). Hence, the fitted model is statistically significant at the 5% level of significance.
+
+# 11. Conclusion
+
+In this practical, a second-order response surface model involving three independent variables was fitted using the method of least squares in R.
+
+The design matrix was constructed by including the intercept, linear terms, quadratic terms and interaction terms. The regression coefficients were estimated using the matrix formula
+
+\[
+\hat{\beta}=(X'X)^{-1}X'Y.
+\]
+
+The fitted values and residuals were calculated, followed by the computation of the total, regression and error sums of squares.
+
+The overall significance of the fitted model was examined using ANOVA. Since the calculated F-value (4.300132) is greater than the critical F-value (3.38813), and the p-value (0.02596438) is less than 0.05, the null hypothesis is rejected.
+
+Thus, the fitted second-order response surface model is statistically significant at the 5% level of significance.

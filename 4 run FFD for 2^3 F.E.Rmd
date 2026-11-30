@@ -1,0 +1,225 @@
+---
+title: "Practical 12"
+author: "Sudhanshu Ranjan"
+date: '250267465012'
+output: html_document
+---
+### Aim
+
+To study and compare the behaviour of two 4-run fractional factorial designs for a \(2^3\) factorial experiment with \(f = t = 1\), using D-optimality, A-optimality and E-optimality criteria.
+
+The designs considered are
+
+\[
+d_1 = \{000, 011, 101, 110\}
+\]
+
+and
+
+\[
+d_2 = \{000, 001, 010, 100\}.
+\]
+
+
+
+### Theory
+
+A \(2^3\) factorial experiment consists of three factors, each at two levels, giving a total of
+
+\[
+2^3 = 8
+\]
+
+experimental runs.
+
+A 4-run fractional factorial design selects four runs from the complete factorial design.
+
+The information matrix of a design is given by
+
+\[
+I_d = P_d R_d P_d^T,
+\]
+
+where \(P_d\) is the model matrix and \(R_d\) is the replication matrix.
+
+For \(f = t = 1\), the following optimality criteria are used.
+
+#### 1. D-optimality
+
+The D-optimality criterion maximises the determinant of the information matrix.
+
+\[
+D(d) = \det(I_d)
+\]
+
+A larger determinant indicates a more informative design in terms of joint parameter estimation.
+
+#### 2. A-optimality
+
+The A-optimality criterion minimises the trace of the inverse information matrix.
+
+\[
+A(d) = \operatorname{tr}(I_d^{-1})
+\]
+
+A smaller value indicates smaller overall parameter estimation variance.
+
+#### 3. E-optimality
+
+The E-optimality criterion maximises the minimum eigenvalue of the information matrix.
+
+\[
+E(d) = \lambda_{\min}(I_d)
+\]
+
+A larger minimum eigenvalue indicates better precision in the least favourable direction.
+
+
+
+```{r}
+# Step 1: Construct factorial design matrix
+m = c(1, 1)
+p = c(1,-1)
+p_d1 = rbind(
+kronecker(m, kronecker(m, m)),
+kronecker(m, kronecker(m, p)),
+kronecker(m, kronecker(p, m)),
+kronecker(p, kronecker(m, m))
+)
+# Step 2: Construct design matrices
+P1_d1 = (1 / (2 * sqrt(2))) * p_d1
+P1_d2 = P1_d1
+# Step 3: Replication matrices
+
+R_d1 = diag(c(1,0,0,1,0,1,1,0))
+
+R_d2 = diag(c(1,1,1,0,1,0,0,0))
+# Step 4: Information matrices
+I_d1 = P1_d1 %*% R_d1 %*% t(P1_d1)
+I_d2 = P1_d2 %*% R_d2 %*% t(P1_d2)
+I_d1
+I_d2
+# Step 4.1: Trace of Information Matrices
+Trace_d1 = sum(diag(I_d1))
+Trace_d2 = sum(diag(I_d2))
+
+Trace_d1
+Trace_d2
+
+cat("Trace of Information Matrices:\n")
+cat("Trace(I_d1) =", Trace_d1, "\n")
+cat("Trace(I_d2) =", Trace_d2, "\n\n")
+# Step 5: D-optimality
+D_d1 = det(I_d1)
+D_d2 = det(I_d2)
+D_d1
+D_d2
+# Step 6: A-optimality
+A_d1 = sum(diag(solve(I_d1)))
+A_d2 = sum(diag(solve(I_d2)))
+A_d1
+A_d2
+# Step 7: E-optimality
+eigen_d1 = eigen(I_d1, symmetric = TRUE)$values
+eigen_d2 = eigen(I_d2, symmetric = TRUE)$values
+eigen_d1
+eigen_d2
+E_d1 = min(eigen_d1)
+E_d2 = min(eigen_d2)
+E_d1
+E_d2
+# Step 8: Comparison
+cat("D-optimality:\n")
+cat("D(d1)␣=", D_d1, "\n")
+cat("D(d2)␣=", D_d2, "\n\n")
+cat("A-optimality:\n")
+cat("A(d1)␣=", A_d1, "\n")
+cat("A(d2)␣=", A_d2, "\n\n")
+cat("E-optimality:\n")
+cat("E(d1)␣=", E_d1, "\n")
+cat("E(d2)␣=", E_d2, "\n")
+
+```
+
+
+### Output
+
+**Information Matrix for \(d_1\)**
+
+\[
+I_{d_1} =
+\begin{bmatrix}
+0.5 & 0 & 0 & 0 \\
+0 & 0.5 & 0 & 0 \\
+0 & 0 & 0.5 & 0 \\
+0 & 0 & 0 & 0.5
+\end{bmatrix}
+\]
+
+**Information Matrix for \(d_2\)**
+
+\[
+I_{d_2} =
+\begin{bmatrix}
+0.50 & 0.25 & 0.25 & 0.25 \\
+0.25 & 0.50 & 0 & 0 \\
+0.25 & 0 & 0.50 & 0 \\
+0.25 & 0 & 0 & 0.50
+\end{bmatrix}
+\]
+
+**Optimality Criteria**
+
+| Criterion | \(d_1\) | \(d_2\) |
+|:---|---:|---:|
+| D-optimality | 0.0625000 | 0.0156250 |
+| A-optimality | 8.0000000 | 20.0000000 |
+| E-optimality | 0.5000000 | 0.0669873 |
+
+**Eigenvalues**
+
+For design \(d_1\):
+
+\[
+\lambda(d_1) = (0.5, 0.5, 0.5, 0.5)
+\]
+
+For design \(d_2\):
+
+\[
+\lambda(d_2) = (0.9330127, 0.5, 0.5, 0.0669873)
+\]
+
+### Results
+
+The optimality criteria for both fractional factorial designs are compared below.
+
+| Criterion | Preferred Design | Reason |
+|:---|:---:|:---|
+| D-optimality | \(d_1\) | Larger determinant |
+| A-optimality | \(d_1\) | Smaller trace of inverse |
+| E-optimality | \(d_1\) | Larger minimum eigenvalue |
+
+### Conclusion
+
+The two 4-run fractional factorial designs for a \(2^3\) factorial experiment were studied and compared using D-, A- and E-optimality criteria.
+
+The design
+
+\[
+d_1 = \{000, 011, 101, 110\}
+\]
+
+has determinant 0.0625, trace of inverse information matrix equal to 8, and minimum eigenvalue 0.5.
+
+The design
+
+\[
+d_2 = \{000, 001, 010, 100\}
+\]
+
+has determinant 0.015625, trace of inverse information matrix equal to 20, and minimum eigenvalue 0.0669873.
+
+Hence, design \(d_1\) is superior to design \(d_2\) according to all three criteria.
+
+Therefore, \(d_1\) is preferred for this experiment.

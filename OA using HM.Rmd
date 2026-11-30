@@ -1,0 +1,153 @@
+---
+title: "Practical 3"
+author: "Yash Jaiswal"
+date: '25237765036'
+output: html_document
+---
+
+
+## Aim
+
+To construct the following Orthogonal Arrays using a Hadamard matrix of order 8.
+
+## Practical
+
+Construct:
+
+(a) \(OA(8,7,2,2)\)
+
+(b) \(OA(16,8,2,3)\)
+
+using the Hadamard matrix of order 8.
+
+## Theory
+
+### Hadamard Matrix
+
+A Hadamard matrix of order \(n\) is a square matrix \(H_n\) whose
+elements are \(+1\) and \(-1\), satisfying
+
+\[
+H_nH_n^T=nI_n,
+\]
+
+where \(I_n\) is the identity matrix of order \(n\).
+
+Hadamard matrices can be constructed using the Kronecker product.
+
+Starting with the Hadamard matrix of order 2,
+
+\[
+H_2=
+\begin{pmatrix}
+1&1\\
+1&-1
+\end{pmatrix},
+\]
+
+higher-order Hadamard matrices can be obtained as
+
+\[
+H_4=H_2\otimes H_2
+\]
+
+and
+
+\[
+H_8=H_2\otimes H_4.
+\]
+
+### Orthogonal Array
+
+An orthogonal array \(OA(N,k,s,t)\) is an \(N\times k\) array
+having \(s\) levels such that, for every selection of \(t\) columns,
+all possible combinations of levels occur equally often.
+
+Here:
+
+- \(N\) = number of runs
+- \(k\) = number of factors
+- \(s\) = number of levels
+- \(t\) = strength of the orthogonal array
+
+For \(OA(8,7,2,2)\):
+
+- \(N=8\)
+- \(k=7\)
+- \(s=2\)
+- \(t=2\)
+
+For \(OA(16,8,2,3)\):
+
+- \(N=16\)
+- \(k=8\)
+- \(s=2\)
+- \(t=3\)
+
+The entries of the Hadamard matrix are \(+1\) and \(-1\).
+For obtaining a two-level orthogonal array, these are converted into
+0 and 1 using
+
+\[
++1\rightarrow0,\qquad -1\rightarrow1.
+\]
+
+For \(OA(8,7,2,2)\), one column of \(H_8\) is removed, giving
+7 columns.
+
+For \(OA(16,8,2,3)\), \(H_8\) and its negative \(-H_8\) are
+combined to obtain 16 runs and 8 columns.
+
+## Code
+
+```{r}
+# Hadamard matrix of order 2
+H2 = matrix(c(1, 1,
+              1, -1),
+            nrow = 2,
+            byrow = TRUE)
+
+# Hadamard matrix of order 4
+H4 = kronecker(H2, H2)
+
+# Hadamard matrix of order 8
+H8 = kronecker(H2, H4)
+
+# Display Hadamard matrix of order 8
+H8
+
+
+
+# Part (a): OA(8,7,2,2)
+
+# Remove the first column
+A1 = H8
+A2 = A1[, -1]
+
+# Convert -1 to 0
+A = replace(A2, A2 == -1, 0)
+
+# Display OA(8,7,2,2)
+A
+
+# Part (b): OA(16,8,2,3)
+
+# Original Hadamard matrix
+A = H8
+
+# Negative of H8
+M_H8 = H8 * (-1)
+
+# Combine H8 and -H8
+C = rbind(H8, M_H8)
+
+# Convert -1 to 0
+B = replace(C, C == -1, 0)
+
+# Display OA(16,8,2,3)
+B
+```
+
+## Results
+- The Hadamard matrix $H_8$ is constructed and its first column is removed. After replacing $-1$ by $0$, the resulting array contains $8$ runs and $7$ factors.
+- The Hadamard matrix $H_8$ is combined with its negative $-H_8$. After replacing $-1$ by $0$, the resulting array contains $16$ runs and $8$ factors.

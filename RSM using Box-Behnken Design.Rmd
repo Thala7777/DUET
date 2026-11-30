@@ -1,0 +1,644 @@
+---
+title: "Practical 15"
+author: "Yash Jaiswal"
+date: "2026-11-30"
+output: html_document
+---
+
+
+# 1. Aim
+
+To fit a second-order response surface model, in coded factor levels, to data from a Box-Behnken design using the method of least squares in R, to test the overall significance of the fitted model using ANOVA, and to test for model lack of fit.
+
+# 2. Theory
+
+A Box-Behnken design is a three-level design for fitting second-order response surface models. Each pair of factors is run at the levels \(\pm 1\) while the remaining factor is held at its centre level 0, and the design is completed with replicated centre points.
+
+The replicated centre points provide an estimate of pure error, which makes a test for lack of fit possible.
+
+For three independent variables, the second-order model is
+
+\[
+\begin{aligned}
+Y={}&\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3\\
+&+\beta_{11}x_1^2+\beta_{22}x_2^2+\beta_{33}x_3^2\\
+&+\beta_{12}x_1x_2+\beta_{13}x_1x_3
++\beta_{23}x_2x_3+\varepsilon.
+\end{aligned}
+\]
+
+Here, \(\beta_0\) is the intercept, \(\beta_i\) are linear coefficients, \(\beta_{ii}\) are quadratic coefficients, \(\beta_{ij}\) are interaction coefficients and \(\varepsilon\) is the random error.
+
+In matrix form,
+
+\[
+Y=X\beta+\varepsilon,
+\]
+
+where \(X\) is the design matrix containing the intercept, linear, quadratic and interaction terms.
+
+# 3. Formulae Used
+
+## 3.1 Least Squares Estimator
+
+The least squares estimator of the regression coefficients is
+
+\[
+\hat{\beta}=(X'X)^{-1}X'Y.
+\]
+
+## 3.2 Fitted Values and Residuals
+
+The fitted values and residuals are
+
+\[
+\hat{Y}=X\hat{\beta},
+\qquad
+e=Y-\hat{Y}.
+\]
+
+## 3.3 Sum of Squares
+
+The total sum of squares, regression sum of squares and error sum of squares are
+
+\[
+TSS=\sum_{i=1}^{n}(y_i-\bar y)^2,
+\]
+
+\[
+SSR=\sum_{i=1}^{n}(\hat y_i-\bar y)^2,
+\]
+
+\[
+SSE=\sum_{i=1}^{n}(y_i-\hat y_i)^2.
+\]
+
+For a model containing an intercept,
+
+\[
+TSS=SSR+SSE.
+\]
+
+## 3.4 Test for Significance of Regression
+
+The hypotheses are
+
+\[
+H_0:\beta_1=\beta_2=\cdots=\beta_{23}=0
+\]
+
+against
+
+\[
+H_1:\text{At least one of the regression coefficients is non-zero.}
+\]
+
+The mean squares are
+
+\[
+MSR=\frac{SSR}{p-1},
+\qquad
+MSE=\frac{SSE}{n-p}.
+\]
+
+The calculated F-statistic is
+
+\[
+F=\frac{MSR}{MSE}.
+\]
+
+Here, \(n\) is the number of observations and \(p\) is the number of estimated coefficients, including the intercept.
+
+At the 5% significance level, reject \(H_0\) if
+
+\[
+F_{\text{cal}}>F_{0.05;\,p-1,n-p},
+\]
+
+or equivalently, if the p-value is less than 0.05.
+
+## 3.5 Test for Lack of Fit
+
+The lack-of-fit test examines whether the fitted second-order model adequately describes the response.
+
+The hypotheses are
+
+\[
+H_0:\text{The second-order model fits adequately}
+\]
+
+against
+
+\[
+H_1:\text{The second-order model does not fit adequately.}
+\]
+
+Let \(m\) be the number of replicated centre runs and \(\bar y_c\) be their mean.
+
+The pure error sum of squares is
+
+\[
+SS_{PE}=\sum_{i=1}^{m}(y_{ci}-\bar y_c)^2.
+\]
+
+The degrees of freedom for pure error are
+
+\[
+df_{PE}=m-1.
+\]
+
+The lack-of-fit sum of squares is
+
+\[
+SS_{LOF}=SSE-SS_{PE}.
+\]
+
+The degrees of freedom for lack of fit are
+
+\[
+df_{LOF}=(n-p)-(m-1).
+\]
+
+The mean squares are
+
+\[
+MS_{LOF}=\frac{SS_{LOF}}{df_{LOF}},
+\]
+
+\[
+MS_{PE}=\frac{SS_{PE}}{df_{PE}}.
+\]
+
+The calculated F-statistic is
+
+\[
+F_{LOF}=\frac{MS_{LOF}}{MS_{PE}}.
+\]
+
+Reject \(H_0\) if
+
+\[
+F_{LOF}>F_{0.05;\,df_{LOF},df_{PE}},
+\]
+
+or equivalently, if the p-value is less than 0.05.
+
+# 4. R Functions Used
+
+| Function | Purpose |
+|:---|:---|
+| `c()` | Creates vectors |
+| `data.frame()` | Creates a data frame |
+| `cbind()` | Constructs the design matrix |
+| `t()` | Calculates matrix transpose |
+| `%*%` | Performs matrix multiplication |
+| `solve()` | Calculates matrix inverse |
+| `sum()` | Calculates sum |
+| `mean()` | Calculates arithmetic mean |
+| `length()` | Counts observations |
+| `ncol()` | Counts matrix columns |
+| `qf()` | Calculates critical value from F-distribution |
+| `pf()` | Calculates probability from F-distribution |
+| `round()` | Rounds numerical values |
+| `print()` | Displays results |
+
+# 5. Experimental Data
+
+A Box-Behnken design was used to study the drying conditions of a resin process.
+
+The three factors are:
+
+- Temperature \(T\): 150, 185, 220°C
+- Relative humidity \(H\): 0, 50, 100%
+- Air pressure \(P\): 1, 5, 9 torr
+
+The response variable \(Y\) is product degradation (ppm).
+
+The experiment consists of 17 observations, comprising 12 edge-midpoint runs and 5 centre runs.
+
+In coded levels,
+
+\[
+x_1=T,\qquad x_2=H,\qquad x_3=P.
+\]
+
+The experimental data are given below.
+
+| Observation | \(x_1\) | \(x_2\) | \(x_3\) | \(Y\) |
+|---:|---:|---:|---:|---:|
+| 1 | -1 | -1 | 0 | 83 |
+| 2 | -1 | 0 | -1 | 103 |
+| 3 | -1 | 0 | 1 | 94 |
+| 4 | -1 | 1 | 0 | 98 |
+| 5 | 0 | -1 | -1 | 51 |
+| 6 | 0 | -1 | 1 | 48 |
+| 7 | 0 | 1 | -1 | 106 |
+| 8 | 0 | 1 | 1 | 108 |
+| 9 | 1 | -1 | 0 | 36 |
+| 10 | 1 | 0 | -1 | 153 |
+| 11 | 1 | 0 | 1 | 107 |
+| 12 | 1 | 1 | 0 | 87 |
+| 13 | 0 | 0 | 0 | 80 |
+| 14 | 0 | 0 | 0 | 81 |
+| 15 | 0 | 0 | 0 | 77 |
+| 16 | 0 | 0 | 0 | 80 |
+| 17 | 0 | 0 | 0 | 82 |
+
+# 6. R Programming
+
+## Step 1: Enter Experimental Data
+
+```{r}
+x1 = c(-1,-1,-1,-1,0,0,0,0,1,1,1,1,0,0,0,0,0)
+
+x2 = c(-1,0,0,1,-1,-1,1,1,-1,0,0,1,0,0,0,0,0)
+
+x3 = c(0,-1,1,0,-1,1,-1,1,0,-1,1,0,0,0,0,0,0)
+
+y = c(83,103,94,98,51,48,106,108,36,153,107,87,
+      80,81,77,80,82)
+
+data = data.frame(x1,x2,x3,y)
+
+print("Experimental Data")
+print(data)
+```
+
+## Step 2: Construct Design Matrix
+
+```{r}
+X = cbind(Intercept=1, x1=x1, x2=x2, x3=x3,
+          x1.sq=x1^2, x2.sq=x2^2, x3.sq=x3^2,
+          x1x2=x1*x2, x1x3=x1*x3, x2x3=x2*x3)
+
+print("Design Matrix")
+print(X)
+```
+
+## Step 3: Calculate \(X'X\) and \(X'Y\)
+
+```{r}
+XtX = t(X) %*% X
+XtY = t(X) %*% y
+
+print("Matrix X'X")
+print(XtX)
+
+print("Matrix X'Y")
+print(XtY)
+```
+
+## Step 4: Estimate Regression Coefficients
+
+```{r}
+inv_XtX = solve(XtX)
+
+beta = as.vector(inv_XtX %*% XtY)
+
+names(beta) = colnames(X)
+
+print("Regression Coefficients")
+print(round(beta,6))
+```
+
+## Step 5: Calculate Fitted Values and Residuals
+
+```{r}
+y_hat = X %*% beta
+
+residuals = y - y_hat
+
+print("Fitted Values")
+print(round(y_hat,6))
+
+print("Residuals")
+print(round(residuals,6))
+```
+
+## Step 6: Prepare Results Table
+
+```{r}
+results = data.frame(
+  Observation=1:length(y),
+  Observed=y,
+  Fitted=as.vector(y_hat),
+  Residuals=as.vector(residuals)
+)
+
+print(round(results,6))
+```
+
+## Step 7: Calculate Sum of Squares
+
+```{r}
+n = length(y)
+p = ncol(X)
+
+TSS = sum((y-mean(y))^2)
+
+SSR = sum((y_hat-mean(y))^2)
+
+SSE = sum(residuals^2)
+
+print("Total Sum of Squares")
+print(TSS)
+
+print("Regression Sum of Squares")
+print(SSR)
+
+print("Error Sum of Squares")
+print(SSE)
+```
+
+## Step 8: Degrees of Freedom and Mean Squares
+
+```{r}
+df_reg = p-1
+
+df_error = n-p
+
+df_total = n-1
+
+MSR = SSR/df_reg
+
+MSE = SSE/df_error
+
+print("Degrees of Freedom")
+print(c(df_reg,df_error,df_total))
+
+print("Mean Squares")
+print(c(MSR,MSE))
+```
+
+## Step 9: F-test for Overall Model Significance
+
+```{r}
+F = MSR/MSE
+
+F_crit = qf(0.95,df_reg,df_error)
+
+p_val = pf(F,df_reg,df_error,lower.tail=FALSE)
+
+print("Calculated F-value")
+print(F)
+
+print("Critical F-value")
+print(F_crit)
+
+print("P-value")
+print(p_val)
+```
+
+## Step 10: ANOVA Table
+
+```{r}
+ANOVA = data.frame(
+  Source=c("Regression","Error","Total"),
+  DF=c(df_reg,df_error,df_total),
+  SS=c(SSR,SSE,TSS),
+  MS=c(MSR,MSE,NA),
+  F_value=c(F,NA,NA),
+  P_value=c(p_val,NA,NA)
+)
+
+print("ANOVA Table")
+print(ANOVA)
+```
+
+## Step 11: Test for Lack of Fit
+
+The last five observations correspond to the replicated centre runs.
+
+```{r}
+yc = y[13:17]
+
+SS_PE = sum((yc-mean(yc))^2)
+
+df_PE = length(yc)-1
+
+SS_LOF = SSE-SS_PE
+
+df_LOF = df_error-df_PE
+
+MS_LOF = SS_LOF/df_LOF
+
+MS_PE = SS_PE/df_PE
+
+F_LOF = MS_LOF/MS_PE
+
+F_LOF_crit = qf(0.95,df_LOF,df_PE)
+
+p_LOF = pf(F_LOF,df_LOF,df_PE,lower.tail=FALSE)
+
+print("Pure Error Sum of Squares")
+print(SS_PE)
+
+print("Lack of Fit Sum of Squares")
+print(SS_LOF)
+
+print("Calculated Lack of Fit F-value")
+print(F_LOF)
+
+print("Critical Lack of Fit F-value")
+print(F_LOF_crit)
+
+print("Lack of Fit P-value")
+print(p_LOF)
+```
+
+## Step 12: Lack of Fit Table
+
+```{r}
+LOF = data.frame(
+  Source=c("Lack of fit","Pure error","Error"),
+  DF=c(df_LOF,df_PE,df_error),
+  SS=c(SS_LOF,SS_PE,SSE),
+  MS=c(MS_LOF,MS_PE,NA),
+  F_value=c(F_LOF,NA,NA),
+  P_value=c(p_LOF,NA,NA)
+)
+
+print("Lack of Fit ANOVA Table")
+print(LOF)
+```
+
+# 7. Results and Output
+
+## 7.1 Estimated Regression Coefficients
+
+The estimated regression coefficients obtained using the least squares method are:
+
+| Coefficient | Estimate |
+|:---|---:|
+| \(\beta_0\) | 80.000000 |
+| \(\beta_1\) | 0.625000 |
+| \(\beta_2\) | 22.625000 |
+| \(\beta_3\) | -7.000000 |
+| \(\beta_{11}\) | 16.000000 |
+| \(\beta_{22}\) | -20.000000 |
+| \(\beta_{33}\) | 18.250000 |
+| \(\beta_{12}\) | 9.000000 |
+| \(\beta_{13}\) | -9.250000 |
+| \(\beta_{23}\) | 1.250000 |
+
+## 7.2 Fitted Second-Order Model
+
+Substituting the estimated coefficients gives
+
+\[
+\begin{aligned}
+\hat{Y}={}&80.000000+0.625000x_1+22.625000x_2\\
+&-7.000000x_3+16.000000x_1^2\\
+&-20.000000x_2^2+18.250000x_3^2\\
+&+9.000000x_1x_2-9.250000x_1x_3\\
+&+1.250000x_2x_3.
+\end{aligned}
+\]
+
+## 7.3 Observed, Fitted and Residual Values
+
+The fitted values are obtained using
+
+\[
+\hat{Y}=X\hat{\beta},
+\]
+
+and the residuals are calculated as
+
+\[
+e=Y-\hat{Y}.
+\]
+
+| Obs. | Observed | Fitted | Residual |
+|---:|---:|---:|---:|
+| 1 | 83 | 61.750000 | 21.250000 |
+| 2 | 103 | 111.375000 | -8.375000 |
+| 3 | 94 | 115.875000 | -21.875000 |
+| 4 | 98 | 89.000000 | 9.000000 |
+| 5 | 51 | 63.875000 | -12.875000 |
+| 6 | 48 | 47.375000 | 0.625000 |
+| 7 | 106 | 106.625000 | -0.625000 |
+| 8 | 108 | 95.125000 | 12.875000 |
+| 9 | 36 | 45.000000 | -9.000000 |
+| 10 | 153 | 131.125000 | 21.875000 |
+| 11 | 107 | 98.625000 | 8.375000 |
+| 12 | 87 | 108.250000 | -21.250000 |
+| 13 | 80 | 80.000000 | 0.000000 |
+| 14 | 81 | 80.000000 | 1.000000 |
+| 15 | 77 | 80.000000 | -3.000000 |
+| 16 | 80 | 80.000000 | 0.000000 |
+| 17 | 82 | 80.000000 | 2.000000 |
+
+## 7.4 ANOVA Table
+
+The calculated sums of squares and degrees of freedom are
+
+\[
+TSS=11675.5294,
+\]
+
+\[
+SSR=9166.7794,
+\]
+
+\[
+SSE=2508.7500.
+\]
+
+The degrees of freedom are
+
+\[
+df_R=9,\qquad df_E=7,\qquad df_T=16.
+\]
+
+The ANOVA table is:
+
+| Source | DF | SS | MS | F-value | P-value |
+|:---|---:|---:|---:|---:|---:|
+| Regression | 9 | 9166.7794 | 1018.5310 | 2.841940 | 0.091170 |
+| Error | 7 | 2508.7500 | 358.3929 | -- | -- |
+| Total | 16 | 11675.5294 | -- | -- | -- |
+
+At the 5% significance level,
+
+\[
+F_{\text{cal}}=2.841940,
+\qquad
+F_{\text{crit}}=3.676675.
+\]
+
+Since
+
+\[
+F_{\text{cal}}<F_{\text{crit}}
+\]
+
+and
+
+\[
+p=0.091170>0.05,
+\]
+
+we do not reject \(H_0\).
+
+Thus, the overall regression model is not statistically significant at the 5% level.
+
+## 7.5 Test for Lack of Fit
+
+The five replicated centre runs give
+
+\[
+SS_{PE}=14.0000,
+\qquad
+df_{PE}=4.
+\]
+
+The lack-of-fit sum of squares and degrees of freedom are
+
+\[
+SS_{LOF}=2494.7500,
+\qquad
+df_{LOF}=3.
+\]
+
+The lack-of-fit ANOVA table is:
+
+| Source | DF | SS | MS | F-value | P-value |
+|:---|---:|---:|---:|---:|---:|
+| Lack of fit | 3 | 2494.7500 | 831.5833 | 237.5952 | 0.0000583 |
+| Pure error | 4 | 14.0000 | 3.5000 | -- | -- |
+| Error | 7 | 2508.7500 | -- | -- | -- |
+
+At the 5% significance level,
+
+\[
+F_{\text{cal}}=237.5952,
+\qquad
+F_{\text{crit}}=6.591382.
+\]
+
+Since
+
+\[
+F_{\text{cal}}>F_{\text{crit}}
+\]
+
+and
+
+\[
+p=0.0000583<0.05,
+\]
+
+we reject \(H_0\).
+
+Thus, there is significant lack of fit, indicating that the second-order model does not adequately describe the experimental data.
+
+# 8. Conclusion
+
+A second-order response surface model was fitted to the Box-Behnken data in coded levels using the least squares method in R. The regression coefficients, fitted values and residuals were obtained.
+
+The ANOVA test showed that the fitted model is not statistically significant at the 5% level of significance because the calculated F-value (2.841940) is less than the critical F-value (3.676675), and the p-value (0.091170) is greater than 0.05.
+
+The lack-of-fit test showed that the second-order model does not adequately fit the data. The calculated F-value (237.5952) is greater than the critical F-value (6.591382), and the p-value (0.0000583) is less than 0.05.
+
+Therefore, the fitted second-order response surface model is not statistically significant overall and exhibits significant lack of fit at the 5% level of significance.

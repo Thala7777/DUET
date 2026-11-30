@@ -1,0 +1,258 @@
+---
+title: "Practical 4"
+author: "Yash Jaiswal"
+date: '25237765036'
+output: html_document
+---
+
+
+
+## Aim
+
+To construct the orthogonal arrays \(OA(8,7,2,2)\) and 
+\(OA(16,8,2,3)\) using a Hadamard matrix of order 8.
+
+## Practical
+
+Given \(OA(8,7,2,2)\), construct \(OA(16,8,2,3)\) using foldover technique.
+
+
+## Theory
+
+### Hadamard Matrix
+
+A Hadamard matrix of order \(n\) is a square matrix whose elements
+are \(+1\) and \(-1\), satisfying
+
+\[
+HH^T=nI_n,
+\]
+
+where \(I_n\) is the identity matrix of order \(n\).
+
+Starting with the Hadamard matrix of order 2,
+
+\[
+H_2=
+\begin{pmatrix}
+1&1\\
+1&-1
+\end{pmatrix},
+\]
+
+higher-order Hadamard matrices can be constructed using the Kronecker
+product:
+
+\[
+H_4=H_2\otimes H_2
+\]
+
+and
+
+\[
+H_8=H_2\otimes H_4.
+\]
+
+### Orthogonal Array
+
+An orthogonal array \(OA(N,k,s,t)\) is an \(N\times k\) array with
+\(s\) levels such that, in every selection of \(t\) columns, all
+possible combinations of levels occur equally often.
+
+Here:
+
+- \(N\) = number of runs
+- \(k\) = number of factors
+- \(s\) = number of levels
+- \(t\) = strength of the array
+
+For \(OA(8,7,2,2)\),
+
+\[
+N=8,\quad k=7,\quad s=2,\quad t=2.
+\]
+
+For \(OA(16,8,2,3)\),
+
+\[
+N=16,\quad k=8,\quad s=2,\quad t=3.
+\]
+
+The entries of the Hadamard matrix are \(+1\) and \(-1\). These are
+converted into two levels, 0 and 1, as
+
+\[
++1\rightarrow0,\qquad -1\rightarrow1.
+\]
+
+### Foldover Technique
+
+The foldover technique is a method used in the construction of
+two-level experimental designs. In a foldover design, the levels of
+all the factor columns of an existing design are reversed.
+
+If the original design is represented by \(A\), its foldover is
+obtained as
+
+\[
+A_{\text{fold}}=1-A.
+\]
+
+Thus, every 0 in the original design becomes 1, and every 1 becomes 0.
+
+For example,
+
+\[
+0\rightarrow1,\qquad 1\rightarrow0.
+\]
+
+The original design and its foldover are then combined to form a
+larger design.
+
+### Construction of Foldover Design
+
+First, construct \(OA(8,7,2,2)\) from the Hadamard matrix \(H_8\) by
+removing the first column and converting the entries from \(-1,+1\)
+to \(0,1\). Let the resulting array be \(A\).
+
+The foldover of \(A\) is obtained by
+
+\[
+A_{\text{fold}}=1-A.
+\]
+
+The original array \(A\) and its foldover \(A_{\text{fold}}\) are
+then placed one below the other.
+
+To distinguish the two portions, an additional eighth column is
+introduced. The first 8 runs are assigned level 0 and the next 8
+runs are assigned level 1.
+
+Therefore, the resulting design is
+
+\[
+B=
+\begin{pmatrix}
+A & 0\\
+A_{\text{fold}} & 1
+\end{pmatrix}.
+\]
+
+The resulting array has 16 runs and 8 factors.
+
+### Strength of the Resulting Array
+
+The strength \(t\) of an orthogonal array indicates that for any
+selection of \(t\) columns, all possible combinations of the \(s\)
+levels occur equally often.
+
+The original array is
+
+\[
+OA(8,7,2,2),
+\]
+
+which has strength 2. After applying the foldover construction and
+adding the eighth column, the resulting design becomes
+
+\[
+OA(16,8,2,3).
+\]
+
+Hence, the resulting array has **strength 3**.
+
+This means that for any three columns of the resulting array, all
+
+\[
+2^3=8
+\]
+
+possible combinations of the two levels occur equally often.
+
+Since there are 16 runs, each of the 8 possible combinations occurs
+
+\[
+\frac{16}{2^3}=2
+\]
+
+times.
+
+Therefore, the foldover construction increases the strength from 2
+to 3 and gives the orthogonal array
+
+\[
+\boxed{OA(16,8,2,3)}.
+\]
+
+## Code
+
+```{r}
+# Hadamard matrix of order 2
+H2 = matrix(c(1, 1,
+              1, -1), 
+            nrow = 2, byrow = TRUE)
+
+# Hadamard matrix of order 4
+H4 = kronecker(H2, H2)
+
+# Hadamard matrix of order 8
+H8 = kronecker(H2, H4)
+
+# Part (a): OA(8,7,2,2)
+A1 = H8
+A2 = A1[, -1]
+
+# Convert -1 to 0
+A = A2
+A[A == -1] = 0
+
+# Foldover
+A_fold = 1 - A
+
+# Add the 8th column
+vec_0 = rep(0, 8)
+vec_1 = rep(1, 8)
+
+C8 = cbind(rep(0,8),rep(1,8))
+B = rbind(cbind(A,C8[1:8]),cbind(A_fold,C8[9:16]))
+B
+```
+
+## Results
+
+### Part (a): \(OA(8,7,2,2)\)
+
+The Hadamard matrix of order 8 was constructed using the Kronecker
+product. After removing the first column and converting \(-1\) into
+0, an orthogonal array having 8 runs and 7 factors was obtained.
+
+Therefore,
+
+\[
+\boxed{OA(8,7,2,2)}
+\]
+
+was successfully constructed.
+
+### Part (b): \(OA(16,8,2,3)\)
+
+The foldover array was obtained using
+
+\[
+A_{\text{fold}} = 1-A.
+\]
+
+The original array and its foldover were combined with an additional
+eighth column. The first 8 runs were assigned level 0 and the next
+8 runs were assigned level 1.
+
+Thus, an orthogonal array having 16 runs, 8 factors, 2 levels, and
+strength 3 was obtained.
+
+Therefore,
+
+\[
+\boxed{OA(16,8,2,3)}
+\]
+
+was successfully constructed.

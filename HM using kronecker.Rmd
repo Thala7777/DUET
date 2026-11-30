@@ -1,0 +1,103 @@
+---
+title: "Practical 1"
+author: "Yash Jaiswal"
+date: "2026-08-04"
+output: html_document
+---
+
+# Aim
+
+To generate Hadamard matrices of orders 2, 4, 8, 16, and 32 using the Kronecker product in R, and to verify their orthogonality by checking that \(HH^{T} = nI_n\).
+
+
+# Theory
+
+A **Hadamard matrix** is a square matrix whose elements are either **+1** or **−1**, and whose rows and columns are mutually orthogonal. If \(H\) is a Hadamard matrix of order \(n\), then it satisfies the orthogonality condition
+
+\[
+HH^{T}=nI_n,
+\]
+
+where \(H^{T}\) is the transpose of \(H\), and \(I_n\) is the identity matrix of order \(n\). This property implies that the dot product of any two distinct rows (or columns) is zero.
+
+The smallest Hadamard matrix is of order 2 and is given by
+
+\[
+H_2=
+\begin{bmatrix}
+1 & 1\\
+1 & -1
+\end{bmatrix}.
+\]
+
+Higher-order Hadamard matrices can be constructed recursively using the **Kronecker product**. If \(H_n\) is a Hadamard matrix of order \(n\), then a Hadamard matrix of order \(2n\) is obtained as
+
+\[
+H_{2n}=H_2\otimes H_n,
+\]
+
+where \(\otimes\) denotes the Kronecker product. Using this recursive relation, Hadamard matrices of orders 4, 8, 16, and 32 can be generated from the basic matrix \(H_2\).
+
+In this experiment, the R function `kronecker()` is used to construct Hadamard matrices recursively. The generated matrices are then verified by checking the orthogonality condition through matrix multiplication. For a Hadamard matrix of order \(n\), the product
+
+\[
+HH^{T}
+\]
+
+must be equal to
+
+\[
+nI_n.
+\]
+
+If this condition holds, the rows (and columns) of the matrix are orthogonal, confirming that the generated matrix is a valid Hadamard matrix.
+
+# Code and Calculations
+
+```{r}
+#Hadamard Matrix of oreder 2
+H2 = matrix(c(1,1,
+              1,-1),nrow=2, byrow=TRUE)
+H4 = kronecker(H2,H2)
+H8 = kronecker(H2,H4)
+H16 = kronecker(H2,H8)
+H32 = kronecker(H2,H16)
+
+cat("Hadamard Matrix H2:\n")
+print(H2)
+cat("Hadamard Matrix H8:\n")
+print(H8)
+cat("Hadamard Matrix H16:\n")
+print(H16)
+cat("Hadamard Matrix H32:\n")
+print(H32)
+
+#To check generated Hadamard matrices
+
+P4 = H4%*%t(H4)
+if(all(P4==4*diag(4))){
+  print("Rows of H4 are orthogonal")
+}
+P8 = H8%*%t(H8)
+if(all(P8==8*diag(8))){
+  print("Rows of H8 are orthogonal")
+}
+P16 = H16%*%t(H16)
+if(all(P16==16*diag(16))){
+  print("Rows of H16 are orthogonal")
+}
+P32 = H32%*%t(H32)
+if(all(P32==32*diag(32))){
+  print("Rows of H32 are orthogonal")
+}
+```
+# Results
+
+- Successfully generated Hadamard matrices of orders **2, 4, 8, 16, and 32** using the `kronecker()` function in R.
+- Verified the orthogonality property of the generated matrices by computing \(HH^{T}\).
+- The products satisfied the conditions:
+  - \(H_4H_4^{T} = 4I_4\)
+  - \(H_8H_8^{T} = 8I_8\)
+  - \(H_{16}H_{16}^{T} = 16I_{16}\)
+  - \(H_{32}H_{32}^{T} = 32I_{32}\)
+- Hence, all the generated matrices were confirmed to be valid Hadamard matrices with mutually orthogonal rows.

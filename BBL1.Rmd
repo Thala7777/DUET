@@ -1,0 +1,175 @@
+---
+title: "Practical 9"
+author: "Kapil Kumar"
+date: '25026765016'
+output: html_document
+---
+
+
+## Aim
+
+To construct Orthogonal Arrays using the elements of the Galois Field $GF(3)$ for $g=2$ and $g=3$, and obtain the corresponding arrays using matrix multiplication modulo 3.
+
+## Practical
+
+To construct the following Orthogonal Arrays using *Bose and Bush Lemma, Construction I*:
+
+1. $OA(9,4,3,2)$
+2. $OA(27,4,3,3)$
+
+## Theory
+
+
+### Bose Construction
+
+The Bose construction is a method for constructing Orthogonal Arrays using finite fields. For a prime power $s$, Bose's construction can be used to obtain an Orthogonal Array of strength 2.
+
+For $s=3$, the construction gives
+
+$$
+OA(s^2,s+1,s,2)
+=
+OA(9,4,3,2).
+$$
+
+Thus, the array has 9 runs, 4 factors, 3 levels, and strength 2.
+
+### Bush Lemma
+
+The Bush construction provides a method for constructing higher-strength Orthogonal Arrays using finite-field arithmetic. In *Construction I*, elements of the finite field are used to generate the required combinations, and the resulting array is obtained through arithmetic modulo $s$.
+
+For $s=3$ and strength $t=3$, Construction I gives
+
+$$
+OA(3^3,4,3,3)
+=
+OA(27,4,3,3).
+$$
+
+Thus, the array contains 27 runs and 4 factors, with each factor having 3 levels.
+
+The matrices used in the construction are formed from the elements of $GF(3)$. The final Orthogonal Array is obtained by matrix multiplication modulo 3:
+
+$$
+OA=(G\times C)\pmod{3}.
+$$
+
+For $OA(9,4,3,2)$, all possible combinations of any 2 columns occur equally often.
+
+For $OA(27,4,3,3)$, all possible combinations of any 3 columns occur equally often.
+
+Therefore, Bose and Bush Lemma, Construction I provide a systematic method for constructing Orthogonal Arrays using finite-field arithmetic.
+
+
+**Construction I:**
+
+Let $m\ (\ge 2)$ be a prime or prime power and $g\ (2 \le g \le m)$ be an integer, then an $OA(m^g, m+1, m, g)$ can be constructed by taking ${r = g}, {n = m+1}$ in the Lemma of Bose and Bush.
+
+Choose 
+$$C_{g \times (m+1)} = \begin{pmatrix} 
+f_1 & f_1 & f_1 & \cdots & f_1 & f_0 \\ 
+f_0 & f_1 & f_2 & \cdots & f_{m-1} & f_0 \\ 
+f_0^2 & f_1^2 & f_2^2 & \cdots & f_{m-1}^2 & f_0 \\ 
+\vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ 
+f_0^{g-1} & f_1^{g-1} & f_2^{g-1} & \cdots & f_{m-1}^{g-1} & f_1 
+\end{pmatrix}$$
+
+Here, $f_0, f_1, \dots, f_{m-1}$ are elements of $GF(m)$.
+
+
+## Code
+
+### Construction of $OA$ for $g=2$
+
+```{r}
+m=3
+g=2
+r=g
+n=m+1
+
+# elements of GF(3)
+
+R = c(0,1,2)
+
+# Construction of C matrix
+
+C = matrix(0,nrow = r,ncol = n)
+C[1,1:(n-1)] = rep(R[2],(n-1))
+C[1:(r-1),n] = rep(R[1],(r-1))
+C[r,n] = R[2]
+for (i in 2:r){
+  for (j in 1:(n-1)){
+    C[i,j] = ((R[j])^(i-1)) %% m 
+  } 
+}
+C
+# Construction of G matrix
+
+G = matrix(c(rep(c(0,1,2),3),rep(0,3),rep(1,3),rep(2,3)),nrow = m^r,ncol=r,byrow = FALSE)
+G
+
+OA_1 = (G%*%C)%%m
+OA_1
+
+m=3
+g=3
+r=g
+n=m+1
+R = c(0,1,2)
+C = matrix(0,nrow = r,ncol = n)
+C[1,1:(n-1)] = rep(R[2],(n-1))
+C[1:(r-1),n] = rep(R[1],(r-1))
+C[r,n] = R[2]
+for (i in 2:r){
+  for (j in 1:(n-1)){
+    C[i,j] = ((R[j])^(i-1)) %% m 
+  } 
+}
+C
+
+G = matrix(c(rep(c(0,1,2),9),
+             rep(c(rep(0,3),rep(1,3),rep(2,3)),3),
+             rep(0,9),rep(1,9),rep(2,9)),nrow = m^r,ncol = r,byrow = FALSE)
+G
+OA_2 = (G%*%C)%%m
+OA_2
+
+```
+
+## Results
+
+### Result for $OA(9,4,3,2)$
+
+Using the elements of $GF(3)$ and Bose construction, the required Orthogonal Array was successfully constructed.
+
+The resulting array has:
+
+$$
+N=9,\qquad k=4,\qquad s=3,\qquad t=2.
+$$
+
+Hence, the constructed array is
+
+$$
+\boxed{OA(9,4,3,2)}.
+$$
+
+Every pair of columns contains all possible combinations of the three levels equally often.
+
+### Result for $OA(27,4,3,3)$
+
+Using the elements of $GF(3)$ and Bush Lemma, Construction I, the required Orthogonal Array was successfully constructed.
+
+The resulting array has:
+
+$$
+N=27,\qquad k=4,\qquad s=3,\qquad t=3.
+$$
+
+Hence, the constructed array is
+
+$$
+\boxed{OA(27,4,3,3)}.
+$$
+
+Every selection of three columns contains all possible combinations of the three levels equally often.

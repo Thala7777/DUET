@@ -1,0 +1,440 @@
+---
+title: "Practical 13"
+author: "Sudhanshu Ranjan"
+date: '25056765011'
+output: html_document
+---
+### Aim
+
+To analyse the data of a varietal trial on wheat conducted in India using a two-associate
+class partially balanced incomplete block (PBIB(2)) design, to construct the ANOVA table
+and to test the significance of treatment (variety) effects.
+
+### Problem
+
+The following data were collected from a varietal trial on wheat crop in India by adopting a
+two-associate PBIB design with parameters
+
+v = b = 9, r = k = 3, n1 = 6, n2 = 2, λ1 = 1, λ2 = 0.
+
+The entries are treatment number (observed yield).
+
+| Block | Treatment (observation) |  |  |
+|:-----:|:-----------:|:-----------:|:-----------:|
+| 1 | 3 (59) | 8 (56) | 4 (53) |
+| 2 | 2 (35) | 7 (33) | 4 (40) |
+| 3 | 1 (48) | 7 (42) | 5 (42) |
+| 4 | 7 (46) | 8 (56) | 9 (51) |
+| 5 | 4 (61) | 5 (61) | 6 (55) |
+| 6 | 3 (52) | 9 (53) | 5 (48) |
+| 7 | 1 (54) | 8 (58) | 6 (62) |
+| 8 | 2 (45) | 9 (46) | 6 (47) |
+| 9 | 1 (31) | 2 (27) | 3 (35) |
+
+Analyse the data and interpret the result.
+
+
+### Theory
+
+A Partially Balanced Incomplete Block (PBIB) design is an experimental design in which every treatment does not occur with every other treatment equally often.
+
+In a PBIB design, treatments are classified into associate classes according to their relationships.
+
+For a PBIB(2) design, there are two associate classes:
+
+- First associates, with association parameter \(\lambda_1\).
+- Second associates, with association parameter \(\lambda_2\).
+
+The design parameters are:
+
+\[
+v = 9,\quad b = 9,\quad r = 3,\quad k = 3,
+\]
+
+\[
+n_1 = 6,\quad n_2 = 2,
+\]
+
+\[
+\lambda_1 = 1,\quad \lambda_2 = 0.
+\]
+
+Here,
+
+- \(v\) = number of treatments,
+- \(b\) = number of blocks,
+- \(r\) = number of replications per treatment,
+- \(k\) = number of treatments per block,
+- \(n_1,n_2\) = numbers of first and second associates,
+- \(\lambda_1,\lambda_2\) = association parameters.
+
+The total number of observations is
+
+\[
+N = bk = 9 \times 3 = 27.
+\]
+
+The correction factor is
+
+\[
+CF = \frac{G^2}{N},
+\]
+
+where \(G\) is the grand total of all observations.
+
+The total sum of squares is
+
+\[
+SS_T = \sum y_{ij}^{2} - CF.
+\]
+
+The block sum of squares is
+
+\[
+SS_B = \frac{1}{k}\sum_{j=1}^{b} B_j^2 - CF,
+\]
+
+where \(B_j\) is the total yield of the \(j\)th block.
+
+#### Adjusted Treatment Totals
+
+Let \(T_i\) denote the total yield of treatment \(i\).
+
+The adjusted treatment total is
+
+\[
+Q_i = T_i - \frac{1}{k}\sum_{j \in B_i} B_j,
+\]
+
+where \(B_i\) represents the blocks containing treatment \(i\).
+
+Let \(S_i(Q_i)\) denote the sum of the adjusted treatment totals corresponding to the first associates of treatment \(i\).
+
+The constants are defined as
+
+\[
+A = r(k-1) + \lambda_2,
+\]
+
+\[
+B = \lambda_2 - \lambda_1,
+\]
+
+\[
+C = B P_2(1,2),
+\]
+
+\[
+D = A + B[P_1(1,1)-P_2(1,1)].
+\]
+
+The adjusted treatment coefficient is
+
+\[
+a_i =
+\frac{k[DQ_i - BS_i(Q_i)]}{AD-BC}.
+\]
+
+The adjusted treatment sum of squares is
+
+\[
+SS_{(adj)} = \sum_{i=1}^{v} Q_i a_i.
+\]
+
+The error sum of squares is
+
+\[
+SS_E = SS_T - SS_B - SS_{(adj)}.
+\]
+
+
+```{r}
+wheat = data.frame(
+Block = factor(rep(1:9, each=3)),
+Treatment = factor(c(
+3,8,4,
+2,7,4,
+1,7,5,
+7,8,9,
+4,5,6,
+3,9,5,
+1,8,6,
+2,9,6,
+1,2,3
+)),
+Yield = c(
+59,56,53,
+35,33,40,
+48,42,42,
+46,56,51,
+61,61,55,
+52,53,48,
+54,58,62,
+45,46,47,
+31,27,35
+)
+)
+# 2. Design Parameters
+v = 9
+b = 9
+r = 3
+k = 3
+n1 = 6
+n2 = 2
+l1 = 1
+l2 = 0
+P1 = matrix(
+c(3,2,2,0),
+nrow=2,
+ncol=2,
+byrow=TRUE
+)
+P2 = matrix(
+c(6,0,0,1),
+nrow=2,
+ncol=2,
+byrow=TRUE
+)
+A = r*(k-1) + l2
+B = l2-l1
+C = B*P2[1,2]
+D = A + B*(P1[1,1]-P2[1,1])
+n = b*k
+G = sum(wheat$Yield)
+CF = G^2/n
+
+# 3. Sum of Squares
+TSS = sum(wheat$Yield^2)- CF
+B_total = tapply(
+wheat$Yield,
+wheat$Block,
+sum
+)
+SSB = sum(B_total^2)/k- CF
+T_total = tapply(
+wheat$Yield,
+wheat$Treatment,
+sum
+)
+
+# 4. Adjusted Treatment Totals (Q_i)
+Q = c()
+sum_blocks = c()
+for(i in 1:9){
+blocks_i = unique(
+wheat$Block[wheat$Treatment == i]
+)
+sum_blocks[i] = sum(
+B_total[as.character(blocks_i)]
+)
+Q[i] = T_total[i]- (1/k)*sum_blocks[i]
+}
+# 5. First Associates
+associate1 = data.frame(
+treat = factor(rep(1:9, each=6)),
+associates = factor(c(
+2,3,5,6,7,8,
+1,3,4,6,7,9,
+1,2,4,5,8,9,
+2,3,5,6,7,8,
+1,3,4,6,7,9,
+1,2,4,5,8,9,
+1,2,4,5,8,9,
+1,3,4,6,7,9,
+2,3,5,6,7,8
+))
+)
+# 6. Calculation of S1(Q_i)
+S1_Q = c()
+for(i in 1:9){
+treat_i = associate1$associates[
+associate1$treat == i
+]
+S1_Q[i] = sum(Q[as.numeric(treat_i)])
+}
+# 7. Adjusted Treatment Sum of Squares
+a = c()
+for(i in 1:9){
+a[i] = (
+k*(D*Q[i]- B*S1_Q[i])
+)/(A*D- B*C)
+}
+SST_adj = sum(Q*a)
+SSE = TSS- SSB- SST_adj
+# 8. Mean Squares
+MST_adj = SST_adj/(v-1)
+MSB = SSB/(b-1)
+MSE = SSE/(n-b-v+1)
+# 9. F-test
+F_tabulated = qf(
+0.95,
+v-1,
+n-b-v+1
+)
+
+F_calculated = MST_adj/MSE
+# 10.ANOVA Table
+Source=c(
+"Blocks",
+"Adjusted␣Treatments",
+"Error",
+"Total"
+)
+DF=c(
+b-1,
+v-1,
+n-b-v+1,
+n-1
+)
+SS=c(
+SSB,
+SST_adj,
+SSE,
+TSS
+)
+MS=c(
+MSB,
+MST_adj,
+MSE,
+NA
+)
+F_value=c(
+NA,
+F_calculated,
+NA,
+NA
+)
+ANOVA=data.frame(
+Source,
+DF,
+SS,
+MS,
+F_value
+)
+print(ANOVA)
+
+# 11.FinalResults
+cat("TSS:",TSS,"\n")
+cat("SSB:",SSB,"\n")
+cat("SST_adj:",SST_adj,"\n")
+cat("SSE:",SSE,"\n")
+cat("MST_adj:",MST_adj,"\n")
+cat("MSB:",MSB,"\n")
+cat("MSE:",MSE,"\n")
+cat("F_calculated:",F_calculated,"\n")
+cat("F_tabulated:",F_tabulated,"\n")
+# 12.Decision
+if(F_calculated >F_tabulated){
+print("Treatment␣effects␣are␣significant")
+} else{
+print("Treatment␣effects␣are␣not␣significant")
+}
+```
+
+
+### Output
+
+#### ANOVA Table
+
+| Source | DF | SS | MS | F-value |
+|:---|---:|---:|---:|---:|
+| Blocks | 8 | 2268.0000 | 283.50000 | --- |
+| Adjusted Treatments | 8 | 121.6667 | 15.20833 | 1.515781 |
+| Error | 10 | 100.3333 | 10.03333 | --- |
+| Total | 26 | 2490.0000 | --- | --- |
+
+#### Final Numerical Results
+
+The mean squares are
+
+\[
+SS_T = 2490,
+\]
+
+\[
+SS_B = 2268,
+\]
+
+\[
+SS_{Tr(adj)} = 121.6667,
+\]
+
+\[
+SS_E = 100.3333.
+\]
+
+\[
+MS_{Tr(adj)} = 15.20833,
+\]
+
+\[
+MS_B = 283.5,
+\]
+
+\[
+MS_E = 10.03333.
+\]
+
+The calculated F-value is
+
+\[
+F_{\text{calculated}} = 1.515781.
+\]
+
+The tabulated F-value at the 5% significance level is
+
+\[
+F_{0.05}(8, 10) = 3.071658.
+\]
+
+### Results
+
+The calculated and tabulated F-values are
+
+\[
+F_{\text{calculated}} = 1.515781
+\]
+
+and
+
+\[
+F_{\text{tabulated}} = 3.071658.
+\]
+
+Since
+
+\[
+F_{\text{calculated}} < F_{\text{tabulated}},
+\]
+
+the null hypothesis is not rejected at the 5% level of significance.
+
+### Interpretation
+
+The null and alternative hypotheses are
+
+\[
+H_0 : \text{All treatment effects are equal},
+\]
+
+\[
+H_1 : \text{At least one treatment effect differs}.
+\]
+
+Since the calculated F-value is less than the tabulated F-value, there is insufficient evidence to reject the null hypothesis.
+
+Thus, the differences in wheat yield among the nine treatments are not statistically significant at the 5% level.
+
+Although the observed yields differ numerically, these differences may be attributed to experimental variation rather than significant treatment effects.
+
+### Conclusion
+
+The wheat varietal trial data were analysed using a two-associate PBIB(2) design.
+
+The adjusted treatment sum of squares was found to be 121.6667, and the error sum of squares was 100.3333.
+
+The calculated F-value was 1.515781, which is less than the tabulated value 3.071658.
+
+Hence, the treatment effects are not significant at the 5% level of significance.
+
+Therefore, no statistically significant difference in wheat yield among the nine treatments was established under the given PBIB(2) design.

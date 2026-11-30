@@ -1,0 +1,184 @@
+---
+title: "Practical 8"
+author: "Kapil Kumar"
+date: '25026765016'
+output: html_document
+---
+
+## Aim
+
+To construct a complete set of Mutually Orthogonal Latin Squares (MOLS) of order 5 using the addition table of GF(5), and use the MOLS to construct an Orthogonal Array (OA) of size 25 × 6.
+
+## Practical
+
+Construct OA(25, 6, 5, 2) using the MOLS of order 5.
+
+## Theory
+
+### 1. Finite Field GF(5)
+
+A **finite field** is a field containing a finite number of elements in which addition, subtraction, multiplication, and division (except by zero) are defined and satisfy the usual field properties.
+
+The finite field with 5 elements is denoted by:
+
+$$
+GF(5)=\{0,1,2,4,3\}
+$$
+
+All arithmetic in GF(5) is performed **modulo 5**. For example,
+
+$$
+3+4=7\equiv2\pmod{5}
+$$
+
+Thus, the addition table of GF(5) is obtained by adding every pair of elements and taking the remainder after division by 5.
+
+### 2. Latin Square
+
+A **Latin Square of order $n$** is an $n\times n$ array containing $n$ different symbols such that every symbol occurs exactly once in each row and exactly once in each column.
+
+For example, a Latin Square of order 5 contains the symbols
+
+$$
+\{0,1,2,4,3\}
+$$
+
+and each symbol appears exactly once in every row and column.
+
+The addition table of a finite field can be used to construct a Latin Square because the field operation ensures that each element occurs exactly once in every row and column.
+
+### 3. Mutually Orthogonal Latin Squares (MOLS)
+
+Two Latin Squares of the same order are said to be **orthogonal** if, when they are superimposed, every possible ordered pair of symbols occurs exactly once.
+
+For example, if one square contains a symbol $a$ and the other contains a symbol $b$ in the same position, the resulting ordered pair is $(a,b)$.
+
+A collection of Latin Squares is called **Mutually Orthogonal Latin Squares (MOLS)** if every pair of Latin Squares in the collection is orthogonal.
+
+For a prime number $p$, a complete set of MOLS of order $p$ contains:
+
+$$
+p-1
+$$
+
+Latin Squares. Therefore, for $p=5$, a complete set contains:
+
+$$
+5-1=4
+$$
+
+MOLS.
+
+### 4. Orthogonal Array (OA)
+
+An **Orthogonal Array** is a rectangular array of symbols having the property that, for every pair of columns, all possible ordered pairs of symbols occur equally often.
+
+An Orthogonal Array is commonly denoted by:
+
+$$
+OA(N,k,s,t)
+$$
+
+where:
+
+- $N$ = number of rows (runs).
+- $k$ = number of columns (factors).
+- $s$ = number of symbols or levels for each factor.
+- $t$ = strength of the array.
+
+For an array of strength 2, every pair of columns contains every possible pair of symbols the same number of times.
+
+In this practical, the complete set of 4 MOLS of order 5 is used to construct an Orthogonal Array with:
+
+- **25 rows**
+- **6 columns**
+- **5 levels (0, 1, 2, 3, 4)**
+
+Thus, the resulting array has the structure:
+
+$$
+OA(25,6,5,2)
+$$
+
+### 5. Construction of OA Using MOLS
+
+For an order-$n$ complete set of MOLS, the MOLS can be combined with additional columns to construct an Orthogonal Array. Here, the four MOLS of order 5 provide four columns along with the required prefix and postfix columns.
+
+The resulting array has 25 rows because:
+
+$$
+5^2=25
+$$
+
+and 6 columns because four columns are obtained from the MOLS along with two additional columns.
+
+Therefore, the given R program first constructs the addition table of GF(5), generates the complete set of 4 MOLS, combines them to form an intermediate array, and finally rearranges the elements to obtain the required $25\times6$ Orthogonal Array.
+
+## Code
+
+```{r}
+# 1) Addition table for GF(5):
+# GF(5) = 0, 1, 2, 3, 4
+R = c(0, 1, 2, 4, 3) # elements of GF(5)
+Add = matrix(0, nrow = 5, ncol = 5)
+
+for (i in 1:5) {
+  for (j in 1:5) {
+    Add[i, j] = (R[i] + R[j]) %% 5
+  }
+}
+Add
+# Complete set of MOLS of order 5:
+s = 5
+MOLS = list()
+L1 = Add
+L = Add
+MOLS[[1]] = Add
+
+repeat {
+  for (i in 3:s) {
+    L[(i-1), ] = L1[i, ]
+  }
+    L[s, ] = L1[2, ]
+    MOLS[[(length(MOLS) + 1)]] = L
+  
+  L1 = L
+  
+  if (length(MOLS) == s - 1) {
+    break
+  }
+}
+MOLS
+# 3) Construction of OA using MOLS:
+OA1 = matrix(0, nrow = 5, ncol = 5 * 4)
+
+for (j in 1:5) {
+  OA1[, (4*(j-1) + 1):(4*j)] = cbind(MOLS[[1]][, j], MOLS[[2]][, j], MOLS[[3]][, j], MOLS[[4]][, j])
+}
+
+# Prefix and postfix
+OA2 = cbind(
+  c(0, 1, 2, 3, 4), OA1[, 1:4], rep(0, 5),
+  c(0, 1, 2, 3, 4), OA1[, 5:8], rep(1, 5),
+  c(0, 1, 2, 3, 4), OA1[, 9:12], rep(2, 5),
+  c(0, 1, 2, 3, 4), OA1[, 13:16], rep(3, 5),
+  c(0, 1, 2, 3, 4), OA1[, 17:20], rep(4, 5)
+)
+
+Final_OA = matrix(t(OA2), nrow = 25, ncol = 6, byrow = TRUE)
+Final_OA
+```
+
+## Results
+
+1. The addition table of **GF(5)** was successfully constructed.
+
+2. A complete set of **4 MOLS of order 5** was generated.
+
+3. The MOLS were successfully combined to construct the intermediate array.
+
+4. Prefix and postfix columns were successfully added.
+
+5. The final **Orthogonal Array of size 25 × 6** was successfully constructed and displayed.
+
+6. Thus, the required OA was successfully obtained using MOLS of order 5.

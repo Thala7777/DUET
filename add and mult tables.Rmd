@@ -1,0 +1,116 @@
+---
+title: "Practical 5"
+author: "Yash Jaiswal"
+date: '25237765036'
+output: html_document
+---
+
+
+## Aim
+
+To construct the addition and multiplication tables of the finite field GF(11) using the given representation of its elements.
+
+## Practical
+
+Given
+
+$$
+GF(11) = \{0,1,2,4,8,5,10,9,7,3,6\}
+$$
+
+construct the addition and multiplication tables of GF(11).
+
+## Theory
+
+
+A finite field is an algebraic structure consisting of a finite set of elements in which addition, subtraction, multiplication, and division by non-zero elements are defined and satisfy the usual field properties. A finite field containing $q$ elements is generally denoted by $GF(q)$, where $GF$ stands for Galois Field.
+
+Since 11 is a prime number, the finite field $GF(11)$ can be constructed using the integers modulo 11. Thus, the elements of $GF(11)$ are
+
+$$
+\{0,1,2,3,4,5,6,7,8,9,10\}.
+$$
+
+The elements in the question are given in the order
+
+$$
+\{0,1,2,4,8,5,10,9,7,3,6\}.
+$$
+
+This is simply a different ordering of the elements of $GF(11)$.
+
+In $GF(11)$, addition and multiplication are performed modulo 11. For any two elements $a$ and $b$ in $GF(11)$, addition is defined as
+
+$$
+a+b=(a+b)\pmod{11}.
+$$
+
+Similarly, multiplication is defined as
+
+$$
+a\times b=(a\times b)\pmod{11}.
+$$
+
+For example,
+
+$$
+8+5=13\equiv2\pmod{11},
+$$
+
+and
+
+$$
+8\times5=40\equiv7\pmod{11}.
+$$
+
+An addition table contains the result of adding every pair of elements of the field. Similarly, a multiplication table contains the result of multiplying every pair of elements.
+
+For a field, the addition operation has an additive identity, which is 0, and every element has an additive inverse. The multiplication operation has a multiplicative identity, which is 1, and every non-zero element has a multiplicative inverse.
+
+The R program uses matrices and nested `for` loops to calculate all possible pairs of additions and multiplications. The modulo operator `%%` is used to ensure that every result remains an element of $GF(11)$.
+
+Therefore, the resulting $11 \times 11$ matrices represent the complete addition and multiplication tables of the finite field $GF(11)$.
+
+## Code
+
+```{r}
+
+GF11 <- c(0,1,2,4,8,5,10,9,7,3,6) 
+GF11 
+# Addition 
+A <- matrix(0, nrow = 11, ncol = 11) 
+ 
+for(i in 1:11) { 
+  for(j in 1:11) { 
+    A[i,j] <- (GF11[i] + GF11[j]) %% 11 
+  } 
+} 
+ 
+rownames(A) <- GF11 
+colnames(A) <- GF11 
+ 
+# Multiplication 
+M <- matrix(0, nrow = 11, ncol = 11) 
+ 
+for(i in 1:11) { 
+  for(j in 1:11) { 
+    M[i,j] <- (GF11[i] * GF11[j]) %% 11 
+  } 
+} 
+ 
+rownames(M) <- GF11 
+colnames(M) <- GF11 
+ 
+cat("Addition Table:\n") 
+print(A) 
+ 
+cat("\nMultiplication Table:\n") 
+print(M)  
+```
+
+## Results
+- The elements of $GF(11)$ were successfully represented.
+
+- The addition table and multiplication table were successfully constructed using modulo 11 arithmetic.
+
+- Both the addition and multiplication tables have dimensions $11 \times 11$.
